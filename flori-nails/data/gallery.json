@@ -1,0 +1,296 @@
+{
+  "filters": [
+    { "id": "technique", "label": "Técnica" },
+    { "id": "color", "label": "Color" },
+    { "id": "shape", "label": "Forma" },
+    { "id": "length", "label": "Longitud" },
+    { "id": "style", "label": "Estilo" },
+    { "id": "season", "label": "Temporada" }
+  ],
+  "items": [
+    {
+      "id": "contrast-dark",
+      "title": "Destellos sobre negro",
+      "image": "assets/gallery/optimized/2B01451F-1B0F-4F80-89D8-BB3C8B35F3D7.webp",
+      "alt": "Uñas largas oscuras con reflejos azulados",
+      "tags": { "technique": [], "color": ["Negro", "Azul"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Cat eye"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "nude-detail",
+      "title": "Flores en tonos suaves",
+      "image": "assets/gallery/optimized/6be32869-5d26-40b1-8f0e-d3f401b90e0a.webp",
+      "alt": "Uñas en tono rosa natural con detalles florales claros",
+      "tags": { "technique": [], "color": ["Rosa", "Nude"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Floral", "Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "blue-dots",
+      "title": "Azul con pequeños detalles",
+      "image": "assets/gallery/optimized/08938035-8912-4206-a801-6570b59d8ac3.webp",
+      "alt": "Diseño de uñas azules con detalles blancos",
+      "tags": { "technique": [], "color": ["Azul", "Blanco"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "color-play",
+      "title": "Color en cada dedo",
+      "image": "assets/gallery/optimized/9FD12035-CD65-45A1-9A63-2A3F56FA31BC.webp",
+      "alt": "Manicura con varios tonos de color en uñas largas",
+      "tags": { "technique": [], "color": ["Multicolor"], "shape": [], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "nude-jewels",
+      "title": "Nude con acentos dorados",
+      "image": "assets/gallery/optimized/27E6CED9-DDB3-4069-97B6-4EDDB1710C58.webp",
+      "alt": "Uñas almendradas en tono nude con adornos metálicos",
+      "tags": { "technique": [], "color": ["Nude", "Dorado"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Relieve", "Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "wine-shine",
+      "title": "Brillo en tono vino",
+      "image": "assets/gallery/optimized/50BA28E0-C307-4FA7-9168-8BB42A19B192.webp",
+      "alt": "Uñas largas en tonos vino y negro",
+      "tags": { "technique": [], "color": ["Vino", "Negro"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Brillante"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "black-and-white",
+      "title": "Negro, blanco y brillo",
+      "image": "assets/gallery/optimized/69673A14-736E-49C2-B034-2291387B4918.webp",
+      "alt": "Uñas largas en tonos negro, blanco y rosa",
+      "tags": { "technique": [], "color": ["Negro", "Blanco", "Rosa"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "brown-cat-eye",
+      "title": "Reflejo cálido",
+      "image": "assets/gallery/optimized/184CA00E-E626-4B31-8F28-FAE7BE0F34DB.webp",
+      "alt": "Manicura con reflejos cálidos y puntas redondeadas",
+      "tags": { "technique": [], "color": ["Marrón", "Nude"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Cat eye"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "dark-french",
+      "title": "Francés en contraste",
+      "image": "assets/gallery/optimized/951F1679-3E45-40B6-8F01-772E1D962E17.webp",
+      "alt": "Uñas almendradas en rosa natural con puntas oscuras",
+      "tags": { "technique": [], "color": ["Nude", "Negro"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Francés"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "warm-cat-eye",
+      "title": "Reflejos en tono chocolate",
+      "image": "assets/gallery/optimized/879C2F77-DB9C-4A22-85B6-C46D5AB43F10.webp",
+      "alt": "Uñas en tono marrón con reflejos cálidos",
+      "tags": { "technique": [], "color": ["Marrón"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Cat eye"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "green-pink",
+      "title": "Verde y rosa",
+      "image": "assets/gallery/optimized/4037CF91-C818-4B6B-A904-FFB82F921F14.webp",
+      "alt": "Uñas almendradas en verde y rosa",
+      "tags": { "technique": [], "color": ["Verde", "Rosa"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "black-minimal",
+      "title": "Negro con un acento",
+      "image": "assets/gallery/optimized/E490352E-34E8-45DA-B653-37CBCE240175.webp",
+      "alt": "Diseño de uñas en negro con un acento azul claro",
+      "tags": { "technique": [], "color": ["Negro", "Azul"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Minimalista"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "jeweled-blue",
+      "title": "Azul con detalles metálicos",
+      "image": "assets/gallery/optimized/IMG_0443.webp",
+      "alt": "Uñas largas en azul profundo con detalles decorativos",
+      "tags": { "technique": [], "color": ["Azul", "Dorado"], "shape": ["Stiletto"], "length": ["Larga"], "style": ["Relieve", "Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "pink-glitter",
+      "title": "Destello rosado",
+      "image": "assets/gallery/optimized/IMG_0391.webp",
+      "alt": "Uñas almendradas en rosa brillante con destellos",
+      "tags": { "technique": [], "color": ["Rosa"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Glitter", "Brillante"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "pink-stiletto",
+      "title": "Rosa vibrante",
+      "image": "assets/gallery/optimized/IMG_0392.webp",
+      "alt": "Uñas largas puntiagudas en rosa intenso",
+      "tags": { "technique": [], "color": ["Rosa"], "shape": ["Stiletto"], "length": ["Larga"], "style": ["Brillante"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "green-french",
+      "title": "Un acento verde",
+      "image": "assets/gallery/optimized/IMG_0394.webp",
+      "alt": "Manicura con puntas en tono verde",
+      "tags": { "technique": [], "color": ["Verde", "Nude"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Francés"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "green-botanical",
+      "title": "Verde botánico",
+      "image": "assets/gallery/optimized/IMG_0446.webp",
+      "alt": "Uñas largas en verde brillante con detalles botánicos",
+      "tags": { "technique": [], "color": ["Verde"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "natural-gold",
+      "title": "Tonos naturales y oro",
+      "image": "assets/gallery/optimized/IMG_1782.webp",
+      "alt": "Diseño de uñas en tonos naturales con detalles dorados",
+      "tags": { "technique": [], "color": ["Nude", "Dorado"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Relieve", "Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "petrol-gold",
+      "title": "Destellos oscuros y metálicos",
+      "image": "assets/gallery/optimized/IMG_1783.webp",
+      "alt": "Uñas largas en tonos oscuros con detalles metálicos",
+      "tags": { "technique": [], "color": [], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "turquoise-art",
+      "title": "Turquesa con detalle",
+      "image": "assets/gallery/optimized/IMG_1785.webp",
+      "alt": "Diseño de uñas con detalles geométricos en turquesa",
+      "tags": { "technique": [], "color": ["Turquesa", "Negro"], "shape": ["Coffin"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "icy-blue",
+      "title": "Azul hielo",
+      "image": "assets/gallery/optimized/IMG_1788.webp",
+      "alt": "Uñas en azul claro con detalles plateados",
+      "tags": { "technique": [], "color": ["Azul", "Plateado"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "dark-french-short",
+      "title": "Francés oscuro",
+      "image": "assets/gallery/optimized/IMG_1789.webp",
+      "alt": "Manicura natural con puntas en negro",
+      "tags": { "technique": [], "color": ["Nude", "Negro"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Francés"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "orange-jewel",
+      "title": "Naranja con acentos",
+      "image": "assets/gallery/optimized/IMG_1793.webp",
+      "alt": "Uñas largas en tonos cálidos con acentos decorativos",
+      "tags": { "technique": [], "color": ["Naranja", "Azul"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "teal-silver",
+      "title": "Turquesa y plata",
+      "image": "assets/gallery/optimized/IMG_7091.webp",
+      "alt": "Manicura en tonos turquesa con detalles plateados",
+      "tags": { "technique": [], "color": ["Turquesa", "Plateado"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "green-black",
+      "title": "Verde, negro y brillo",
+      "image": "assets/gallery/optimized/IMG_7092.webp",
+      "alt": "Diseño de uñas en varios tonos de verde y negro",
+      "tags": { "technique": [], "color": ["Verde", "Negro"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "olive-art",
+      "title": "Oliva con personalidad",
+      "image": "assets/gallery/optimized/IMG_8564.webp",
+      "alt": "Uñas en tonos verde oliva y negro",
+      "tags": { "technique": [], "color": ["Verde", "Negro"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "red-seasonal",
+      "title": "Rojo de temporada",
+      "image": "assets/gallery/optimized/foto-01.webp",
+      "alt": "Uñas rojas largas con copos blancos sobre fondo azul",
+      "tags": { "technique": [], "color": ["Rojo", "Blanco"], "shape": ["Stiletto"], "length": ["Larga"], "style": ["Nail art"], "season": ["Invierno"] },
+      "angles": [
+        "assets/gallery/optimized/foto-02.webp",
+        "assets/gallery/optimized/foto-03.webp",
+        "assets/gallery/optimized/foto-04.webp"
+      ]
+    },
+    {
+      "id": "hands-at-work",
+      "title": "Manos entrelazadas",
+      "image": "assets/gallery/optimized/Photoroom_20251012_204022.webp",
+      "alt": "Trabajo de uñas en tonos negros y nude con detalles de diseño",
+      "tags": { "technique": [], "color": ["Negro", "Nude"], "shape": ["Almendra"], "length": ["Larga"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "home-visit-detail",
+      "title": "Una sesión, un detalle",
+      "image": "assets/gallery/optimized/Photoroom_20251018_234317.webp",
+      "alt": "Detalle de un trabajo de uñas en manos apoyadas sobre un cojín",
+      "tags": { "technique": [], "color": ["Negro", "Nude"], "shape": ["Almendra"], "length": ["Mediana"], "style": ["Nail art"], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment",
+      "title": "El momento del detalle",
+      "image": "assets/gallery/optimized/Photoroom_20251018_234725.webp",
+      "alt": "Manos durante una sesión de cuidado de uñas",
+      "tags": { "technique": [], "color": [], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment-two",
+      "title": "Una pausa para ti",
+      "image": "assets/gallery/optimized/Photoroom_20251018_234725 2.webp",
+      "alt": "Detalle de una sesión de uñas fotografiada en el estudio",
+      "tags": { "technique": [], "color": [], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment-three",
+      "title": "Cuidado en detalle",
+      "image": "assets/gallery/optimized/Photoroom_20251018_235555.webp",
+      "alt": "Manos en una sesión de cuidado de uñas en interior",
+      "tags": { "technique": [], "color": [], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment-four",
+      "title": "Diseño en proceso",
+      "image": "assets/gallery/optimized/Photoroom_20251018_235718.webp",
+      "alt": "Acercamiento a una atención de uñas sobre una mesa de trabajo",
+      "tags": { "technique": [], "color": [], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment-five",
+      "title": "Un detalle, de cerca",
+      "image": "assets/gallery/optimized/Photoroom_20251018_235827.webp",
+      "alt": "Manos durante una atención de uñas a domicilio",
+      "tags": { "technique": [], "color": [], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    },
+    {
+      "id": "studio-moment-six",
+      "title": "Acabado en tonos rosados",
+      "image": "assets/gallery/optimized/Photoroom_20251019_000058.webp",
+      "alt": "Manos con acabado de uñas en tonos rosados durante una sesión",
+      "tags": { "technique": [], "color": ["Rosa"], "shape": [], "length": [], "style": [], "season": [] },
+      "angles": []
+    }
+  ]
+}

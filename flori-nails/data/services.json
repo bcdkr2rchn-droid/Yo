@@ -1,0 +1,147 @@
+{
+  "services": [
+    {
+      "id": "unas-esculturales",
+      "name": "Uñas esculturales",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_0443.webp",
+      "group": "Técnicas"
+    },
+    {
+      "id": "unas-acrilicas",
+      "name": "Uñas acrílicas",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_1783.webp",
+      "group": "Técnicas"
+    },
+    {
+      "id": "gel-semipermanente",
+      "name": "Gel semipermanente",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_0392.webp",
+      "group": "Técnicas"
+    },
+    {
+      "id": "soft-gel",
+      "name": "Soft Gel",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/Photoroom_20251018_234317.webp",
+      "group": "Técnicas"
+    },
+    {
+      "id": "gel-constructor",
+      "name": "Gel constructor",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_1782.webp",
+      "group": "Técnicas"
+    },
+    {
+      "id": "unas-press-on",
+      "name": "Uñas press-on",
+      "description": "Categoría secundaria en preparación. Catálogo, medidas y pedidos por confirmar.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_0391.webp",
+      "group": "Press-on"
+    },
+    {
+      "id": "manicura",
+      "name": "Manicura",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/Photoroom_20251012_204022.webp",
+      "group": "Cuidado"
+    },
+    {
+      "id": "pedicura",
+      "name": "Pedicura",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_7091.webp",
+      "group": "Cuidado"
+    },
+    {
+      "id": "nail-art",
+      "name": "Nail art personalizado",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_7092.webp",
+      "group": "Diseño"
+    },
+    {
+      "id": "relleno-mantenimiento",
+      "name": "Relleno y mantenimiento",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/50BA28E0-C307-4FA7-9168-8BB42A19B192.webp",
+      "group": "Cuidado"
+    },
+    {
+      "id": "retirada",
+      "name": "Retirada de material",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/Photoroom_20251018_234725.webp",
+      "group": "Cuidado"
+    },
+    {
+      "id": "reparacion",
+      "name": "Reparación de uñas",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/IMG_1785.webp",
+      "group": "Cuidado"
+    },
+    {
+      "id": "eventos",
+      "name": "Diseños para eventos especiales",
+      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "active": false,
+      "inquiryEnabled": true,
+      "price": null,
+      "duration": null,
+      "photo": "assets/gallery/optimized/foto-02.webp",
+      "group": "Diseño"
+    }
+  ]
+}

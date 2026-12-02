@@ -1,0 +1,78 @@
+{
+  "brand": {
+    "name": "Flori Nails",
+    "descriptor": "Nail Studio",
+    "tagline": "Tu momento de belleza, donde tú estés.",
+    "description": "El arte de unas uñas extraordinarias, con la comodidad de recibir atención personalizada en tu domicilio.",
+    "logo": "assets/branding/optimized/logo.webp",
+    "cover": "assets/branding/optimized/portada.webp",
+    "websiteUrl": "",
+    "whatsappNumber": "",
+    "email": "",
+    "instagramUrl": "",
+    "socialLinks": []
+  },
+  "booking": {
+    "enabled": true,
+    "requestOnly": true,
+    "partySizeLimit": 8,
+    "inspirationImageMaxBytes": 8388608,
+    "preferredTimes": [
+      {
+        "id": "morning",
+        "label": "Por la mañana"
+      },
+      {
+        "id": "afternoon",
+        "label": "Por la tarde"
+      },
+      {
+        "id": "flexible",
+        "label": "Horario flexible"
+      },
+      {
+        "id": "other",
+        "label": "Otro horario (lo indicaré en notas)"
+      }
+    ]
+  },
+  "pricing": {
+    "currency": "",
+    "additionalRates": {
+      "travel": {},
+      "length": {},
+      "decoration": {}
+    }
+  },
+  "coverage": {
+    "enabled": false,
+    "isExhaustive": false,
+    "areas": []
+  },
+  "availability": {
+    "enabled": false,
+    "hours": [],
+    "note": ""
+  },
+  "beautyParty": {
+    "enabled": false,
+    "occasions": [
+      "Reunión entre amigas",
+      "Cumpleaños",
+      "Despedida de soltera",
+      "Preparación para boda",
+      "Evento privado"
+    ],
+    "maximumPeople": null
+  },
+  "pressOn": {
+    "enabled": false,
+    "sizes": [],
+    "catalog": []
+  },
+  "policies": {
+    "appointment": "",
+    "cancellation": "",
+    "payment": ""
+  }
+}
