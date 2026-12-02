@@ -91,8 +91,8 @@ export function nailGeometry(shape, length) {
   const key = `${shape}|${total}`;
   if (geometryCache.has(key)) return geometryCache.get(key);
 
-  const across = 28;
-  const along = 72;
+  const across = 44;
+  const along = 110;
   const positions = [];
   const uvs = [];
   const indices = [];
@@ -105,7 +105,11 @@ export function nailGeometry(shape, length) {
     for (let i = 0; i <= across; i += 1) {
       const u = (i / across) * 2 - 1;
       const x = u * w;
-      const zTop = surfaceZ(x, y, total);
+      // Borde redondeado, como el canto real de una uña esculpida.
+      const side = Math.min(1, Math.max(0, (Math.abs(u) - 0.84) / 0.16));
+      const tip = Math.min(1, Math.max(0, (y - (total - 0.05)) / 0.05));
+      const roll = Math.max(side * side * (3 - 2 * side), tip * tip * (3 - 2 * tip));
+      const zTop = surfaceZ(x, y, total) - THICKNESS * 0.55 * roll;
       top.push(positions.length / 3);
       positions.push(x, y, zTop);
       uvs.push(x + 0.5, y / total);
@@ -148,12 +152,25 @@ export function nailGeometry(shape, length) {
   return geometry;
 }
 
-// ---------- Texturas pintadas ----------
+// ---------- Texturas realistas ----------
+// Cada uña se pinta en varias capas, como en el salón: uña natural, esmalte en gel
+// con su profundidad, francés, nail art y top coat. Además del color se generan
+// mapas de rugosidad/metal y de relieve (normales) para que la luz se comporte
+// como en una uña real.
 
-const PX = 384;
+const PX = 512;
+
+function seeded(seed) {
+  let value = Math.floor(seed) % 2147483647;
+  if (value <= 0) value += 2147483646;
+  return () => {
+    value = (value * 16807) % 2147483647;
+    return (value - 1) / 2147483646;
+  };
+}
 
 function outlinePath(ctx, shape, total, scaleY, inset = 0) {
-  const steps = 90;
+  const steps = 120;
   ctx.beginPath();
   for (let s = 0; s <= steps; s += 1) {
     const y = (s / steps) * total;
@@ -170,378 +187,634 @@ function outlinePath(ctx, shape, total, scaleY, inset = 0) {
   ctx.closePath();
 }
 
-function seeded(seed) {
-  let value = seed % 2147483647;
-  if (value <= 0) value += 2147483646;
-  return () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
+// Curva de la cutícula: para cada x, la primera altura donde la uña ya es tan ancha.
+function cuticleY(shape, total, x) {
+  for (let y = 0; y < 0.3; y += 0.004) {
+    if (halfWidth(shape, y, total) >= Math.abs(x)) return y;
+  }
+  return 0.3;
 }
 
-function star(ctx, x, y, size) {
+function normalColor(nx, ny, nz = 1) {
+  const length = Math.hypot(nx, ny, nz) || 1;
+  return `rgb(${Math.round((nx / length * 0.5 + 0.5) * 255)},${Math.round((ny / length * 0.5 + 0.5) * 255)},${Math.round((nz / length * 0.5 + 0.5) * 255)})`;
+}
+
+function hexagon(ctx, x, y, r, angle) {
   ctx.beginPath();
-  for (let k = 0; k < 8; k += 1) {
-    const angle = (k * Math.PI) / 4;
-    const r = k % 2 === 0 ? size : size * 0.28;
-    ctx.lineTo(x + Math.sin(angle) * r, y - Math.cos(angle) * r);
+  for (let k = 0; k < 6; k += 1) {
+    const a = angle + (k * Math.PI) / 3;
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
   }
   ctx.closePath();
-  ctx.fill();
+}
+
+// Pincelada afilada en las puntas, como un trazo real de pincel liner.
+function brushStroke(ctx, points, width, fresh = true) {
+  const left = [];
+  const right = [];
+  for (let i = 0; i < points.length; i += 1) {
+    const p = points[i];
+    const q = points[Math.min(i + 1, points.length - 1)];
+    const o = points[Math.max(i - 1, 0)];
+    let dx = q[0] - o[0];
+    let dy = q[1] - o[1];
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    const t = i / (points.length - 1);
+    const w = width * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 0.7) * (0.85 + 0.15 * Math.sin(t * 9));
+    left.push([p[0] - dy * w, p[1] + dx * w]);
+    right.push([p[0] + dy * w, p[1] - dx * w]);
+  }
+  if (fresh) ctx.beginPath();
+  left.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  right.reverse().forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.closePath();
+}
+
+function bezierPoints(p0, p1, p2, p3, count = 40) {
+  const points = [];
+  for (let i = 0; i <= count; i += 1) {
+    const t = i / count;
+    const u = 1 - t;
+    points.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]
+    ]);
+  }
+  return points;
 }
 
 export const FINISH_PROFILE = {
-  brillante: { roughness: 0.16, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.02 },
-  mate: { roughness: 0.74, metalness: 0.0, clearcoat: 0, clearcoatRoughness: 1 },
-  perla: { roughness: 0.26, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 1, sheen: 0.55 },
-  cromado: { roughness: 0.07, metalness: 1, clearcoat: 0.7, clearcoatRoughness: 0.02 },
-  "cat-eye": { roughness: 0.18, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02 },
-  glitter: { roughness: 0.3, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 },
-  terciopelo: { roughness: 0.92, metalness: 0.0, clearcoat: 0, clearcoatRoughness: 1, sheen: 1 }
+  brillante: { roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.035 },
+  mate: { roughness: 0.62, metalness: 0, clearcoat: 0, clearcoatRoughness: 1 },
+  perla: { roughness: 0.3, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 1, sheen: 0.6 },
+  cromado: { roughness: 0.06, metalness: 1, clearcoat: 0.6, clearcoatRoughness: 0.03 },
+  "cat-eye": { roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03 },
+  glitter: { roughness: 0.32, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.035 },
+  terciopelo: { roughness: 0.55, metalness: 0.15, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 1 }
 };
 
-const GOLD = "#d8b46e";
-const IVORY = "#fbf5ea";
+const GOLD_LEAF = ["#f3d79a", "#d9b46a", "#b88a3e", "#f8e6bb", "#caa055"];
+const IVORY = "#f7f1e8";
+const NATURAL_NAIL = "#efc4b6";
 
-// Dibuja color, francés y nail art. Devuelve el lienzo de color y el de
-// rugosidad/metalizado (G = rugosidad, B = metalizado) para el oro pintado.
+let orangePeel = null;
+// "Piel de naranja": la ondulación microscópica del top coat que hace que los
+// reflejos se vean reales y no perfectos de computadora.
+function getOrangePeel() {
+  if (orangePeel) return orangePeel;
+  const size = 256;
+  const rand = seeded(91);
+  const grid = 16;
+  const values = Array.from({ length: (grid + 1) * (grid + 1) }, () => rand());
+  const sample = (x, y, cells) => {
+    const fx = (x / size) * cells;
+    const fy = (y / size) * cells;
+    const ix = Math.floor(fx) % cells;
+    const iy = Math.floor(fy) % cells;
+    const tx = fx - Math.floor(fx);
+    const ty = fy - Math.floor(fy);
+    const sx = tx * tx * (3 - 2 * tx);
+    const sy = ty * ty * (3 - 2 * ty);
+    const v = (a, b) => values[(b % cells) * (grid + 1) + (a % cells)];
+    return v(ix, iy) * (1 - sx) * (1 - sy) + v(ix + 1, iy) * sx * (1 - sy) + v(ix, iy + 1) * (1 - sx) * sy + v(ix + 1, iy + 1) * sx * sy;
+  };
+  const height = new Float32Array(size * size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      height[y * size + x] = sample(x, y, 16) * 0.5 + sample(x, y, 8) * 0.35 + sample(x, y, 4) * 0.15;
+    }
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const h = (xx, yy) => height[((yy + size) % size) * size + ((xx + size) % size)];
+      const nx = (h(x - 2, y) - h(x + 2, y)) * 3;
+      const ny = (h(x, y - 2) - h(x, y + 2)) * 3;
+      const length = Math.hypot(nx, ny, 1);
+      const i = (y * size + x) * 4;
+      image.data[i] = (nx / length * 0.5 + 0.5) * 255;
+      image.data[i + 1] = (ny / length * 0.5 + 0.5) * 255;
+      image.data[i + 2] = (1 / length * 0.5 + 0.5) * 255;
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  orangePeel = new THREE.CanvasTexture(canvas);
+  orangePeel.wrapS = orangePeel.wrapT = THREE.RepeatWrapping;
+  orangePeel.repeat.set(1.5, 2);
+  return orangePeel;
+}
+
 export function paintNail(design, seed = 1) {
   const shape = design.shape;
   const total = BED * (LENGTH_FACTORS[design.length] || LENGTH_FACTORS.mediana);
   const height = Math.round(PX * total);
   const scaleY = height / total;
-  const color = document.createElement("canvas");
-  color.width = PX;
-  color.height = height;
-  const orm = document.createElement("canvas");
-  orm.width = PX;
-  orm.height = height;
-  const c = color.getContext("2d");
-  const o = orm.getContext("2d");
-  const profile = FINISH_PROFILE[design.finish] || FINISH_PROFILE.brillante;
-  const base = design.finish === "cromado" ? shadeHex(design.color, 1.28) : design.color;
-  const rand = seeded(seed * 9973 + total * 131);
-
-  const gradient = c.createLinearGradient(0, 0, PX, height);
-  gradient.addColorStop(0, shadeHex(base, 1.08));
-  gradient.addColorStop(0.55, base);
-  gradient.addColorStop(1, shadeHex(base, 0.9));
-  c.fillStyle = gradient;
-  c.fillRect(0, 0, PX, height);
-  o.fillStyle = `rgb(255, ${Math.round(profile.roughness * 255)}, ${Math.round(profile.metalness * 255)})`;
-  o.fillRect(0, 0, PX, height);
-
-  const goldOnOrm = (draw) => {
-    o.save();
-    o.fillStyle = "rgb(255, 60, 255)";
-    o.strokeStyle = "rgb(255, 60, 255)";
-    draw(o);
-    o.restore();
+  const make = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = PX;
+    canvas.height = height;
+    return canvas;
   };
+  const colorCanvas = make();
+  const ormCanvas = make();
+  const normalCanvas = make();
+  const c = colorCanvas.getContext("2d");
+  const o = ormCanvas.getContext("2d");
+  const n = normalCanvas.getContext("2d");
+  const profile = FINISH_PROFILE[design.finish] || FINISH_PROFILE.brillante;
+  const rand = seeded(seed * 9973 + total * 131 + design.color.length * 17);
+  const finish = design.finish;
+  let base = design.color;
+  if (finish === "cromado") base = shadeHex(design.color, 1.22);
+  if (finish === "cat-eye") base = shadeHex(design.color, 0.55);
+  const cx = PX / 2;
 
-  if (design.finish === "glitter") {
-    for (let k = 0; k < 1800; k += 1) {
+  // 1. Uña natural (asoma en la cutícula) y su borde libre más claro.
+  c.fillStyle = NATURAL_NAIL;
+  c.fillRect(0, 0, PX, height);
+  const freeEdge = c.createLinearGradient(0, BED * scaleY * 0.92, 0, BED * scaleY * 1.04);
+  freeEdge.addColorStop(0, "rgba(250, 236, 226, 0)");
+  freeEdge.addColorStop(1, "rgba(250, 238, 230, 1)");
+  c.fillStyle = freeEdge;
+  c.fillRect(0, BED * scaleY * 0.92, PX, height);
+  o.fillStyle = "rgb(255, 120, 0)";
+  o.fillRect(0, 0, PX, height);
+  n.fillStyle = normalColor(0, 0, 1);
+  n.fillRect(0, 0, PX, height);
+
+  // 2. Esmalte en gel, separado de la cutícula por una línea muy fina.
+  const polish = make();
+  const p = polish.getContext("2d");
+  p.save();
+  outlinePath(p, shape, total, scaleY, 0.006);
+  p.clip();
+  p.fillStyle = base;
+  p.fillRect(0, 0, PX, height);
+  // Profundidad del gel: centro (ápice) más luminoso, costados más intensos.
+  const apex = p.createRadialGradient(cx, height * 0.42, PX * 0.05, cx, height * 0.5, PX * 0.62);
+  apex.addColorStop(0, shadeHex(base, finish === "cat-eye" ? 1.05 : 1.07));
+  apex.addColorStop(0.55, base);
+  apex.addColorStop(1, shadeHex(base, 0.82));
+  p.globalAlpha = 0.75;
+  p.fillStyle = apex;
+  p.fillRect(0, 0, PX, height);
+  p.globalAlpha = 1;
+  // Gel acumulado contra las paredes laterales.
+  p.filter = "blur(6px)";
+  p.lineWidth = 14;
+  p.strokeStyle = shadeHex(base, 0.72);
+  p.globalAlpha = 0.45;
+  outlinePath(p, shape, total, scaleY, 0.006);
+  p.stroke();
+  p.filter = "none";
+  p.globalAlpha = 1;
+  p.restore();
+  // Línea de cutícula suave.
+  p.globalCompositeOperation = "destination-out";
+  p.filter = "blur(1.2px)";
+  p.beginPath();
+  p.moveTo(0, 0);
+  const gap = 0.028;
+  for (let i = 0; i <= 60; i += 1) {
+    const x = (i / 60 - 0.5) * 1.0;
+    p.lineTo((0.5 + x) * PX, (cuticleY(shape, total, x * 0.95) + gap) * scaleY);
+  }
+  p.lineTo(PX, 0);
+  p.closePath();
+  p.fill();
+  p.filter = "none";
+  p.globalCompositeOperation = "source-over";
+  c.drawImage(polish, 0, 0);
+
+  const flakeNormals = (count, minR, maxR, tilt, colorFor, ormFor) => {
+    for (let k = 0; k < count; k += 1) {
       const x = rand() * PX;
       const y = rand() * height;
-      const r = 0.9 + rand() * 2.4;
-      c.fillStyle = rand() > 0.55 ? "#fff6df" : rand() > 0.5 ? GOLD : shadeHex(base, 1.5);
-      c.globalAlpha = 0.55 + rand() * 0.45;
-      c.fillRect(x, y, r, r);
+      const r = minR + rand() * (maxR - minR);
+      const angle = rand() * Math.PI;
+      const color = colorFor(rand);
+      if (color) {
+        c.fillStyle = color;
+        hexagon(c, x, y, r, angle);
+        c.fill();
+      }
+      n.fillStyle = normalColor((rand() - 0.5) * tilt, (rand() - 0.5) * tilt, 1);
+      hexagon(n, x, y, r, angle);
+      n.fill();
+      if (ormFor) {
+        o.fillStyle = ormFor;
+        hexagon(o, x, y, r, angle);
+        o.fill();
+      }
     }
-    c.globalAlpha = 1;
-  }
-  if (design.finish === "terciopelo") {
-    for (let k = 0; k < 2200; k += 1) {
-      c.fillStyle = rand() > 0.5 ? shadeHex(base, 1.12) : shadeHex(base, 0.88);
-      c.globalAlpha = 0.25;
-      c.fillRect(rand() * PX, rand() * height, 1, 1);
+  };
+
+  // 3. Acabados.
+  c.save();
+  n.save();
+  o.save();
+  outlinePath(c, shape, total, scaleY, 0.006);
+  c.clip();
+  outlinePath(n, shape, total, scaleY, 0.006);
+  n.clip();
+  outlinePath(o, shape, total, scaleY, 0.006);
+  o.clip();
+  o.fillStyle = `rgb(255, ${Math.round(profile.roughness * 255)}, ${Math.round(profile.metalness * 255)})`;
+  o.fillRect(0, (gap + 0.01) * scaleY, PX, height);
+
+  let emissiveCanvas = null;
+  if (finish === "glitter") {
+    const area = PX * height;
+    const tints = ["#f4f4f8", "#e9d39d", "#ffffff", shadeHex(design.color, 1.5), shadeHex(design.color, 1.2)];
+    flakeNormals(Math.round(area / 55), 1.4, 3.8, 1.6, (r) => {
+      const pick = r();
+      if (pick < 0.12) return `hsl(${Math.round(r() * 360)}, 80%, 82%)`;
+      return tints[Math.floor(r() * tints.length)];
+    }, "rgb(255, 40, 255)");
+    flakeNormals(Math.round(area / 900), 4, 7, 1.4, () => "#f7f2ea", "rgb(255, 30, 255)");
+  } else if (finish === "terciopelo") {
+    // Terciopelo magnético: micro brillo denso que parece ante.
+    flakeNormals(Math.round((PX * height) / 26), 0.7, 1.5, 1.2, (r) => (r() > 0.5 ? shadeHex(base, 1.35) : null), "rgb(255, 70, 200)");
+  } else if (finish === "cat-eye") {
+    // Pigmento magnético fino en toda la uña + franja que se mueve con la luz.
+    flakeNormals(Math.round((PX * height) / 40), 0.6, 1.3, 1.4, (r) => (r() > 0.6 ? shadeHex(design.color, 1.15) : null), "rgb(255, 60, 160)");
+    emissiveCanvas = document.createElement("canvas");
+    emissiveCanvas.width = 256;
+    emissiveCanvas.height = 512;
+    const e = emissiveCanvas.getContext("2d");
+    const image = e.createImageData(256, 512);
+    for (let y = 0; y < 512; y += 1) {
+      const band = Math.exp(-(((y - 256) / 34) ** 2)) + 0.25 * Math.exp(-(((y - 256) / 90) ** 2));
+      for (let x = 0; x < 256; x += 1) {
+        const grain = rand();
+        const value = Math.min(1, band * (grain > 0.82 ? 1.25 : 0.32 + grain * 0.45));
+        const i = (y * 256 + x) * 4;
+        image.data[i] = image.data[i + 1] = image.data[i + 2] = value * 255;
+        image.data[i + 3] = 255;
+      }
     }
-    c.globalAlpha = 1;
+    e.putImageData(image, 0, 0);
+  } else if (finish === "perla") {
+    const sheen = c.createLinearGradient(0, 0, PX, height);
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+    sheen.addColorStop(0.5, "rgba(255, 240, 246, 0)");
+    sheen.addColorStop(1, "rgba(230, 240, 255, 0.25)");
+    c.fillStyle = sheen;
+    c.fillRect(0, 0, PX, height);
+    flakeNormals(Math.round((PX * height) / 60), 0.6, 1.2, 0.5, () => null, null);
+  } else if (finish === "cromado") {
+    // Ligera ondulación del polvo cromado pulido.
+    for (let k = 0; k < 40; k += 1) {
+      n.fillStyle = normalColor((rand() - 0.5) * 0.18, (rand() - 0.5) * 0.18, 1);
+      n.filter = "blur(18px)";
+      n.beginPath();
+      n.arc(rand() * PX, rand() * height, 30 + rand() * 50, 0, Math.PI * 2);
+      n.fill();
+    }
+    n.filter = "none";
+  } else if (finish === "mate") {
+    flakeNormals(Math.round((PX * height) / 30), 0.5, 1.1, 0.35, () => null, null);
   }
 
-  // Francés
+  // 4. Francés con línea de sonrisa suave.
   if (design.french) {
-    const tipColor = design.french === "frances-color" ? shadeHex(design.color, 0.62) : IVORY;
+    const tipColor = design.french === "frances-color" ? shadeHex(design.color, 0.6) : IVORY;
     const thin = design.french === "micro-frances";
     c.save();
-    outlinePath(c, shape, total, scaleY);
-    c.clip();
+    c.filter = "blur(0.9px)";
     c.fillStyle = tipColor;
+    c.globalAlpha = design.french === "frances-color" ? 1 : 0.97;
     if (design.french === "frances-inverso") {
       c.beginPath();
-      c.ellipse(PX / 2, 0, BASE_HALF_WIDTH * PX * 0.95, 0.3 * scaleY, 0, 0, Math.PI);
+      for (let i = 0; i <= 60; i += 1) {
+        const x = (i / 60 - 0.5) * 1.0;
+        const y = cuticleY(shape, total, x * 0.95) + gap + 0.07 + 0.04 * (1 - (2 * x) ** 2);
+        if (i === 0) c.moveTo((0.5 + x) * PX, y * scaleY);
+        else c.lineTo((0.5 + x) * PX, y * scaleY);
+      }
+      c.lineTo(PX, 0);
+      c.lineTo(0, 0);
+      c.closePath();
       c.fill();
     } else {
-      const depth = thin ? 0.07 : Math.min(0.34, (total - BED) * 0.7 + 0.16);
+      const depth = thin ? 0.06 : Math.min(0.36, (total - BED) * 0.75 + 0.15);
+      const smile = thin ? 0.05 : 0.17;
       const startY = (total - depth) * scaleY;
       c.beginPath();
-      c.moveTo(0, startY + depth * scaleY * 0.5);
-      c.quadraticCurveTo(PX / 2, startY - depth * scaleY * 0.55, PX, startY + depth * scaleY * 0.5);
+      c.moveTo(0, startY + smile * scaleY);
+      c.bezierCurveTo(PX * 0.28, startY - smile * 0.15 * scaleY, PX * 0.72, startY - smile * 0.15 * scaleY, PX, startY + smile * scaleY);
       c.lineTo(PX, height);
       c.lineTo(0, height);
       c.closePath();
       c.fill();
       if (design.french === "frances-doble") {
-        c.strokeStyle = GOLD;
-        c.lineWidth = 3;
-        const lineY = startY - 0.1 * scaleY;
-        c.beginPath();
-        c.moveTo(0, lineY + 0.1 * scaleY);
-        c.quadraticCurveTo(PX / 2, lineY - 0.12 * scaleY, PX, lineY + 0.1 * scaleY);
-        c.stroke();
-        goldOnOrm((ctx) => {
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(0, lineY + 0.1 * scaleY);
-          ctx.quadraticCurveTo(PX / 2, lineY - 0.12 * scaleY, PX, lineY + 0.1 * scaleY);
-          ctx.stroke();
-        });
+        c.globalAlpha = 1;
+        c.filter = "none";
+        const line = bezierPoints([PX * 0.04, startY + smile * 0.7 * scaleY - 18], [PX * 0.3, startY - 22], [PX * 0.7, startY - 22], [PX * 0.96, startY + smile * 0.7 * scaleY - 18]);
+        c.fillStyle = GOLD_LEAF[1];
+        brushStroke(c, line, 3.2);
+        c.fill();
+        o.fillStyle = "rgb(255, 50, 255)";
+        brushStroke(o, line, 3.2);
+        o.fill();
       }
     }
     c.restore();
   }
 
+  // 5. Nail art pintado.
   const decorations = design.decorations || [];
   const mid = total * 0.55 * scaleY;
-  if (decorations.includes("trazos")) {
-    const draw = (ctx, stroke) => {
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = "round";
-      if (stroke) ctx.strokeStyle = stroke;
-      ctx.beginPath();
-      ctx.moveTo(PX * 0.28, mid + 0.32 * scaleY);
-      ctx.bezierCurveTo(PX * 0.42, mid, PX * 0.6, mid - 0.05 * scaleY, PX * 0.74, mid - 0.34 * scaleY);
-      ctx.moveTo(PX * 0.36, mid + 0.42 * scaleY);
-      ctx.bezierCurveTo(PX * 0.5, mid + 0.16 * scaleY, PX * 0.62, mid + 0.06 * scaleY, PX * 0.7, mid - 0.12 * scaleY);
-      ctx.stroke();
-    };
-    draw(c, GOLD);
-    goldOnOrm((ctx) => draw(ctx));
-  }
-  if (decorations.includes("botanico")) {
-    const draw = (ctx, fill) => {
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = fill;
-      }
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(PX * 0.5, mid + 0.42 * scaleY);
-      ctx.quadraticCurveTo(PX * 0.46, mid, PX * 0.54, mid - 0.4 * scaleY);
-      ctx.stroke();
-      [[-1, 0.22], [1, 0.08], [-1, -0.08], [1, -0.22]].forEach(([side, offset]) => {
-        ctx.beginPath();
-        const x = PX * 0.5;
-        const y = mid + offset * scaleY;
-        ctx.ellipse(x + side * PX * 0.07, y - 0.03 * scaleY, PX * 0.07, PX * 0.025, side * -0.6, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    };
-    draw(c, GOLD);
-    goldOnOrm((ctx) => draw(ctx));
-  }
-  if (decorations.includes("puntos")) {
-    c.fillStyle = IVORY;
-    [[0.38, 0.38], [0.5, 0.3], [0.62, 0.38], [0.5, 0.46]].forEach(([x, y]) => {
+  const goldLeaf = (pathFn) => {
+    // Hoja de oro: color irregular, metal y relieve arrugado dentro del trazo.
+    c.save();
+    pathFn(c);
+    c.clip();
+    for (let k = 0; k < 220; k += 1) {
+      c.fillStyle = GOLD_LEAF[Math.floor(rand() * GOLD_LEAF.length)];
       c.beginPath();
-      c.arc(PX * x, total * y * scaleY, PX * 0.026, 0, Math.PI * 2);
+      c.moveTo(rand() * PX, rand() * height);
+      c.lineTo(rand() * PX, rand() * height);
+      c.lineTo(rand() * PX, rand() * height);
       c.fill();
+    }
+    c.restore();
+    o.save();
+    pathFn(o);
+    o.clip();
+    o.fillStyle = "rgb(255, 55, 255)";
+    o.fillRect(0, 0, PX, height);
+    o.restore();
+    n.save();
+    pathFn(n);
+    n.clip();
+    for (let k = 0; k < 260; k += 1) {
+      n.fillStyle = normalColor((rand() - 0.5) * 1.4, (rand() - 0.5) * 1.4, 1);
+      n.beginPath();
+      n.moveTo(rand() * PX, rand() * height);
+      n.lineTo(rand() * PX, rand() * height);
+      n.lineTo(rand() * PX, rand() * height);
+      n.fill();
+    }
+    n.restore();
+  };
+  if (decorations.includes("trazos")) {
+    const strokes = [
+      [[PX * 0.26, mid + 0.34 * scaleY], [PX * 0.4, mid + 0.02 * scaleY], [PX * 0.58, mid - 0.05 * scaleY], [PX * 0.76, mid - 0.38 * scaleY], 4.2],
+      [[PX * 0.36, mid + 0.44 * scaleY], [PX * 0.5, mid + 0.18 * scaleY], [PX * 0.62, mid + 0.06 * scaleY], [PX * 0.72, mid - 0.14 * scaleY], 2.6]
+    ];
+    goldLeaf((ctx) => {
+      ctx.beginPath();
+      strokes.forEach(([a, b, d, e, w]) => brushStroke(ctx, bezierPoints(a, b, d, e), w, false));
     });
   }
-  if (decorations.includes("destellos")) {
-    const draw = (ctx, fill) => {
-      if (fill) ctx.fillStyle = fill;
-      star(ctx, PX * 0.56, total * 0.36 * scaleY, PX * 0.11);
-      star(ctx, PX * 0.38, total * 0.52 * scaleY, PX * 0.055);
-      star(ctx, PX * 0.62, total * 0.6 * scaleY, PX * 0.04);
-    };
-    draw(c, GOLD);
-    goldOnOrm((ctx) => draw(ctx));
+  if (decorations.includes("botanico")) {
+    // Rama pintada a mano: tallo dorado y hojas de gel marfil con luz y sombra.
+    const stem = bezierPoints([cx - 8, mid + 0.44 * scaleY], [cx - 26, mid + 0.1 * scaleY], [cx + 10, mid - 0.18 * scaleY], [cx + 22, mid - 0.44 * scaleY]);
+    goldLeaf((ctx) => brushStroke(ctx, stem, 2.4));
+    [[0.2, -1], [0.36, 1], [0.52, -1], [0.68, 1], [0.84, -1]].forEach(([t, side], index) => {
+      const point = stem[Math.round(t * (stem.length - 1))];
+      const size = PX * (0.085 - index * 0.006);
+      const angle = side * -0.9 - 0.25;
+      c.save();
+      c.translate(point[0], point[1]);
+      c.rotate(angle);
+      const leaf = c.createLinearGradient(0, -size * 0.3, 0, size * 0.3);
+      leaf.addColorStop(0, "#ffffff");
+      leaf.addColorStop(0.6, IVORY);
+      leaf.addColorStop(1, "#e2d6c6");
+      c.fillStyle = leaf;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(size * 0.5, -size * 0.34, size, 0);
+      c.quadraticCurveTo(size * 0.5, size * 0.3, 0, 0);
+      c.fill();
+      c.restore();
+    });
   }
+  c.restore();
+  n.restore();
+  o.restore();
 
-  const map = new THREE.CanvasTexture(color);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 12;
-  map.flipY = false;
-  const ormMap = new THREE.CanvasTexture(orm);
-  ormMap.flipY = false;
-  return { map, ormMap, total };
-}
-
-let glitterNormal = null;
-function getGlitterNormal() {
-  if (glitterNormal) return glitterNormal;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "rgb(128,128,255)";
-  ctx.fillRect(0, 0, 256, 256);
-  const rand = seeded(42);
-  for (let k = 0; k < 2600; k += 1) {
-    ctx.fillStyle = `rgb(${Math.round(rand() * 255)},${Math.round(rand() * 255)},${Math.round(200 + rand() * 55)})`;
-    const s = 1 + rand() * 2;
-    ctx.fillRect(rand() * 256, rand() * 256, s, s);
-  }
-  glitterNormal = new THREE.CanvasTexture(canvas);
-  glitterNormal.wrapS = glitterNormal.wrapT = THREE.RepeatWrapping;
-  glitterNormal.repeat.set(2, 3);
-  return glitterNormal;
-}
-
-let catEyeBand = null;
-function getCatEyeBand() {
-  if (catEyeBand) return catEyeBand;
-  const canvas = document.createElement("canvas");
-  canvas.width = 8;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0, "#000");
-  gradient.addColorStop(0.4, "#000");
-  gradient.addColorStop(0.5, "#fff");
-  gradient.addColorStop(0.6, "#000");
-  gradient.addColorStop(1, "#000");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 8, 256);
-  catEyeBand = new THREE.CanvasTexture(canvas);
-  catEyeBand.wrapS = catEyeBand.wrapT = THREE.ClampToEdgeWrapping;
-  return catEyeBand;
+  const texture = (canvas, srgb) => {
+    const t = new THREE.CanvasTexture(canvas);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 12;
+    t.flipY = false;
+    return t;
+  };
+  return {
+    map: texture(colorCanvas, true),
+    ormMap: texture(ormCanvas, false),
+    normalMap: texture(normalCanvas, false),
+    emissiveCanvas,
+    total
+  };
 }
 
 export function nailMaterial(design, seed) {
   const profile = FINISH_PROFILE[design.finish] || FINISH_PROFILE.brillante;
-  const { map, ormMap } = paintNail(design, seed);
+  const { map, ormMap, normalMap, emissiveCanvas } = paintNail(design, seed);
   const material = new THREE.MeshPhysicalMaterial({
     map,
     roughnessMap: ormMap,
     metalnessMap: ormMap,
+    normalMap,
+    normalScale: new THREE.Vector2(0.9, 0.9),
     roughness: 1,
     metalness: 1,
     clearcoat: profile.clearcoat,
     clearcoatRoughness: profile.clearcoatRoughness,
-    envMapIntensity: design.finish === "cromado" ? 1.5 : 0.8
+    envMapIntensity: design.finish === "cromado" ? 1.5 : 1
   });
+  material.userData.own = [map, ormMap, normalMap];
+  if (profile.clearcoat > 0.5) {
+    material.clearcoatNormalMap = getOrangePeel();
+    material.clearcoatNormalScale = new THREE.Vector2(0.014, 0.014);
+  }
   if (profile.iridescence) {
-    material.iridescence = profile.iridescence;
-    material.iridescenceIOR = 1.45;
-    material.iridescenceThicknessRange = [160, 520];
+    material.iridescence = 0.7;
+    material.iridescenceIOR = 1.4;
+    material.iridescenceThicknessRange = [380, 660];
   }
   if (profile.sheen) {
     material.sheen = profile.sheen;
-    material.sheenRoughness = design.finish === "terciopelo" ? 0.32 : 0.5;
-    material.sheenColor = new THREE.Color(design.finish === "terciopelo" ? shadeHex(design.color, 1.45) : "#fff4ea");
+    material.sheenRoughness = design.finish === "terciopelo" ? 0.3 : 0.5;
+    material.sheenColor = new THREE.Color(design.finish === "terciopelo" ? shadeHex(design.color, 1.5) : "#fff4ea");
   }
-  if (design.finish === "glitter") {
-    material.normalMap = getGlitterNormal();
-    material.normalScale = new THREE.Vector2(0.55, 0.55);
-  }
-  if (design.finish === "cat-eye") {
-    const band = getCatEyeBand().clone();
-    band.needsUpdate = true;
+  if (emissiveCanvas) {
+    const band = new THREE.CanvasTexture(emissiveCanvas);
+    band.colorSpace = THREE.SRGBColorSpace;
+    band.wrapS = band.wrapT = THREE.ClampToEdgeWrapping;
     band.center.set(0.5, 0.5);
     band.rotation = 0.5;
     material.emissiveMap = band;
-    material.emissive = new THREE.Color(shadeHex(design.color, 1.75));
-    material.emissiveIntensity = 0.95;
+    material.emissive = new THREE.Color(shadeHex(design.color, 1.9));
+    material.emissiveIntensity = 1.15;
     material.userData.catEye = band;
+    material.userData.own.push(band);
   }
   return material;
 }
 
 // ---------- Piezas 3D sobre la uña ----------
+// Charms y strass reales: perlas, cristales que refractan la luz, estrellas de
+// metal pulido, puntos de gel en relieve e hilo de oro.
 
-let pearlMaterial = null;
-let gemMaterial = null;
-let goldMaterial = null;
-
+let shared = null;
 export function sharedMaterials() {
-  if (!pearlMaterial) {
-    pearlMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#f7efe6",
-      roughness: 0.18,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05,
-      iridescence: 1,
-      iridescenceIOR: 1.6,
-      iridescenceThicknessRange: [220, 640],
-      sheen: 0.6,
-      sheenColor: new THREE.Color("#ffe9f2")
-    });
-    gemMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#f6f7ff",
-      metalness: 0.2,
-      roughness: 0.02,
-      flatShading: true,
-      iridescence: 0.6,
-      iridescenceIOR: 2.2,
-      clearcoat: 1,
-      envMapIntensity: 3.2
-    });
-    goldMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#e2bd78",
-      metalness: 1,
-      roughness: 0.22,
-      envMapIntensity: 1.8
-    });
+  if (!shared) {
+    shared = {
+      pearl: new THREE.MeshPhysicalMaterial({
+        color: "#f6eee6",
+        roughness: 0.16,
+        clearcoat: 1,
+        clearcoatRoughness: 0.04,
+        iridescence: 0.85,
+        iridescenceIOR: 1.6,
+        iridescenceThicknessRange: [240, 620],
+        sheen: 0.7,
+        sheenRoughness: 0.4,
+        sheenColor: new THREE.Color("#ffe8f0"),
+        envMapIntensity: 1.2
+      }),
+      gem: new THREE.MeshPhysicalMaterial({
+        color: "#eef2ff",
+        metalness: 0.55,
+        roughness: 0,
+        ior: 2.4,
+        iridescence: 0.5,
+        iridescenceIOR: 2.0,
+        iridescenceThicknessRange: [200, 500],
+        clearcoat: 1,
+        clearcoatRoughness: 0,
+        envMapIntensity: 3.2,
+        flatShading: true
+      }),
+      gemBack: new THREE.MeshPhysicalMaterial({ color: "#d9dde6", metalness: 1, roughness: 0.08, envMapIntensity: 2 }),
+      gold: new THREE.MeshPhysicalMaterial({ color: "#e4c07e", metalness: 1, roughness: 0.14, envMapIntensity: 1.7 }),
+      gelDot: new THREE.MeshPhysicalMaterial({ color: "#f8f3ec", roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 })
+    };
   }
-  return { pearl: pearlMaterial, gem: gemMaterial, gold: goldMaterial };
+  return shared;
+}
+export function getOrnamentGold() {
+  return sharedMaterials().gold;
 }
 
-const pearlGeometry = new THREE.SphereGeometry(1, 28, 20);
+const pearlGeometry = new THREE.SphereGeometry(1, 32, 24);
+const dotGeometry = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+// Strass de base plana con corona tallada (16 facetas).
 const gemGeometry = (() => {
   const profile = [
-    new THREE.Vector2(0, -0.62),
-    new THREE.Vector2(0.98, 0),
-    new THREE.Vector2(0.62, 0.36),
-    new THREE.Vector2(0, 0.4)
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(1, 0),
+    new THREE.Vector2(1, 0.12),
+    new THREE.Vector2(0.86, 0.3),
+    new THREE.Vector2(0.55, 0.47),
+    new THREE.Vector2(0, 0.52)
   ];
-  const geometry = new THREE.LatheGeometry(profile, 8);
+  const geometry = new THREE.LatheGeometry(profile, 16).toNonIndexed();
   geometry.computeVertexNormals();
   return geometry;
 })();
+const gemFoilGeometry = new THREE.CircleGeometry(0.98, 16);
+const studGeometry = (() => {
+  const shape = new THREE.Shape();
+  for (let k = 0; k < 8; k += 1) {
+    const angle = (k * Math.PI) / 4 + Math.PI / 2;
+    const r = k % 2 === 0 ? 1 : 0.34;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (k === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 3 });
+  geometry.computeVertexNormals();
+  return geometry;
+})();
+
+// Orienta una pieza según la curvatura de la uña en ese punto.
+function surfaceNormal(x, y, total) {
+  const e = 0.004;
+  const dzdx = (surfaceZ(x + e, y, total) - surfaceZ(x - e, y, total)) / (2 * e);
+  const dzdy = (surfaceZ(x, y + e, total) - surfaceZ(x, y - e, total)) / (2 * e);
+  return new THREE.Vector3(-dzdx, -dzdy, 1).normalize();
+}
 
 export function nailOrnaments(design, total) {
   const group = new THREE.Group();
   const decorations = design.decorations || [];
   const materials = sharedMaterials();
-  const place = (mesh, x, yFraction, lift) => {
+  const up = new THREE.Vector3(0, 1, 0);
+  const forward = new THREE.Vector3(0, 0, 1);
+  const place = (object, x, yFraction, lift, axis = forward) => {
     const y = total * yFraction;
-    mesh.position.set(x, y, surfaceZ(x, y, total) + lift);
-    group.add(mesh);
+    const normal = surfaceNormal(x, y, total);
+    object.position.set(x, y, surfaceZ(x, y, total)).addScaledVector(normal, lift);
+    object.quaternion.multiply(new THREE.Quaternion().setFromUnitVectors(axis, normal));
+    object.traverse((child) => {
+      if (child.isMesh) child.castShadow = true;
+    });
+    group.add(object);
   };
   if (decorations.includes("perlas")) {
     [[-0.2, 0.2, 0.034], [-0.105, 0.17, 0.045], [0, 0.16, 0.056], [0.105, 0.17, 0.045], [0.2, 0.2, 0.034]].forEach(([x, y, r]) => {
       const pearl = new THREE.Mesh(pearlGeometry, materials.pearl);
       pearl.scale.setScalar(r);
-      pearl.castShadow = true;
-      place(pearl, x, y, r * 0.55);
+      place(pearl, x, y, r * 0.6);
+    });
+  }
+  if (decorations.includes("puntos")) {
+    [[-0.1, 0.36, 0.03], [0, 0.31, 0.036], [0.1, 0.36, 0.03], [0, 0.42, 0.026]].forEach(([x, y, r]) => {
+      const dot = new THREE.Mesh(dotGeometry, materials.gelDot);
+      dot.scale.set(r, r * 0.55, r);
+      place(dot, x, y, -0.002, up);
     });
   }
   if (decorations.includes("cristales")) {
-    const gem = new THREE.Mesh(gemGeometry, materials.gem);
-    gem.scale.set(0.1, 0.1, 0.1);
-    gem.rotation.x = Math.PI / 2;
-    gem.castShadow = true;
-    place(gem, 0, 0.2, 0.03);
-    [-1, 1].forEach((side) => {
-      const small = new THREE.Mesh(gemGeometry, materials.gem);
-      small.scale.setScalar(0.05);
-      small.rotation.x = Math.PI / 2;
-      place(small, side * 0.14, 0.215, 0.015);
+    const crystal = (size) => {
+      const piece = new THREE.Group();
+      const stone = new THREE.Mesh(gemGeometry, materials.gem);
+      const foil = new THREE.Mesh(gemFoilGeometry, materials.gemBack);
+      foil.rotation.x = Math.PI / 2;
+      foil.position.y = 0.01;
+      piece.add(foil, stone);
+      piece.scale.setScalar(size);
+      return piece;
+    };
+    place(crystal(0.085), 0, 0.2, 0.002, up);
+    place(crystal(0.05), -0.13, 0.215, 0.001, up);
+    place(crystal(0.05), 0.13, 0.215, 0.001, up);
+    place(crystal(0.032), -0.21, 0.25, 0.001, up);
+    place(crystal(0.032), 0.21, 0.25, 0.001, up);
+  }
+  if (decorations.includes("destellos")) {
+    [[0.07, 0.36, 0.075, 0.2], [-0.1, 0.52, 0.045, -0.3], [0.1, 0.62, 0.034, 0.5]].forEach(([x, y, size, spin]) => {
+      const stud = new THREE.Mesh(studGeometry, materials.gold);
+      stud.scale.set(size, size, size * 0.8);
+      stud.rotation.z = spin;
+      place(stud, x, y, 0.004);
     });
   }
   if (decorations.includes("relieve")) {
     const points = [];
-    for (let k = 0; k <= 24; k += 1) {
-      const t = k / 24;
+    for (let k = 0; k <= 32; k += 1) {
+      const t = k / 32;
       const x = (t - 0.5) * 0.5;
       const y = total * (0.62 + 0.06 * Math.sin(t * Math.PI * 2));
       points.push(new THREE.Vector3(x, y, surfaceZ(x, y, total) + 0.012));
     }
-    const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, 0.022, 10, false),
-      materials.gold
-    );
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 64, 0.02, 12, false), materials.gold);
+    tube.castShadow = true;
     group.add(tube);
   }
   return group;
@@ -564,9 +837,7 @@ export function buildNail(design, seed = 1) {
 export function disposeNail(group) {
   const material = group.userData?.material;
   if (material) {
-    material.map?.dispose();
-    material.roughnessMap?.dispose();
-    material.emissiveMap?.dispose();
+    (material.userData.own || []).forEach((texture) => texture.dispose());
     material.dispose();
   }
   group.traverse((child) => {
@@ -783,17 +1054,6 @@ export function createLightPool(size = 7) {
   glow.addColorStop(1, "rgba(240, 190, 120, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 512, 512);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = "rgba(255, 220, 160, 0.22)";
-  ctx.lineWidth = 3;
-  const rand = seeded(19);
-  for (let k = 0; k < 9; k += 1) {
-    ctx.beginPath();
-    const y = 220 + rand() * 80;
-    ctx.moveTo(60 + rand() * 60, y + rand() * 30);
-    ctx.bezierCurveTo(180, y - 60 * rand(), 330, y + 60 * rand(), 450 - rand() * 60, y - 20 + rand() * 40);
-    ctx.stroke();
-  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const pool = new THREE.Mesh(
