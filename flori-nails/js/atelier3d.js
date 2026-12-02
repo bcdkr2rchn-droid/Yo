@@ -26,10 +26,12 @@ function webglAvailable() {
 }
 
 async function loadHand() {
-  const [meta, buffer] = await Promise.all([
-    fetch("assets/3d/mano.json").then((response) => response.json()),
-    fetch("assets/3d/mano.bin").then((response) => response.arrayBuffer())
-  ]);
+  const meta = await fetch("assets/3d/mano.json").then((response) => response.json());
+  // La malla viaja en base64 dentro del JSON para servirse como un archivo de texto.
+  const binary = atob(meta.data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  const buffer = bytes.buffer;
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(buffer, meta.offsets.position, meta.vertexCount * 3);
   const normals = new Int16Array(buffer, meta.offsets.normal, meta.vertexCount * 3);

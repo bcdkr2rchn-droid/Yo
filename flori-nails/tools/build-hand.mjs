@@ -1,5 +1,5 @@
 // Flori Nails · esculpe la mano de exhibición de porcelana una sola vez y la
-// guarda en assets/3d/ (mano.bin + mano.json) para que la web cargue al instante.
+// guarda en assets/3d/mano.json para que la web cargue al instante.
 //
 // Uso (requiere three@0.170.0 instalado junto al script):
 //   npm i three@0.170.0 && node tools/build-hand.mjs <carpeta-de-salida>
@@ -263,6 +263,7 @@ const meta = {
   frames
 };
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "mano.bin"), out);
-writeFileSync(join(outDir, "mano.json"), JSON.stringify(meta, null, 2));
+// La malla se guarda en base64 dentro del JSON (los artefactos solo sirven archivos de texto e imagen).
+meta.data = Buffer.from(out.buffer, out.byteOffset, out.byteLength).toString("base64");
+writeFileSync(join(outDir, "mano.json"), JSON.stringify(meta));
 console.log(`vértices ${vertexCount} · triángulos ${tri.length / 3} · ${(out.byteLength / 1024).toFixed(0)} KB`);
