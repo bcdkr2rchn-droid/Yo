@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Íconos de servicios</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--crema:#F3EFE6;--papel:#FBF8F2;--vino:#66023C;--olivo:#4F6129;--oro:#B8935F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--crema:#F3EFE6}}
+:root[data-theme="dark"]{--crema:#F3EFE6}
+html,body{margin:0;height:100%;background:var(--crema);color:var(--vino);font-family:Montserrat,Arial,sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+header{position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));text-align:center;pointer-events:none}
+h1{font:italic 300 clamp(28px,4vw,44px)/1 "Cormorant Garamond",Georgia,serif;margin:0}
+p{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--olivo);margin:8px 0 0}
+nav{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button{border:1px solid var(--oro);background:var(--papel);color:var(--vino);border-radius:999px;padding:10px 16px;font:600 13px/1 Montserrat,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button[aria-pressed="true"]{background:var(--vino);color:var(--papel);border-color:var(--vino)}
+</style>
+</head>
+<body>
+<header><h1>Qué hacemos</h1><p>Toca un ícono para activarlo · mueve el puntero</p></header>
+<canvas id="gl"></canvas>
+<nav id="nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="module">
+const THREE = window.THREE;
+import { ICONOS, crearIconos } from './iconos.js';
+const NOMBRES = { diagnostico: 'Diagnóstico', marca: 'Marca', web: 'Página web', anuncios: 'Google, redes y anuncios' };
+const cv = document.getElementById('gl');
+const movil = matchMedia('(max-width:700px)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+const escena = new THREE.Scene(); escena.background = new THREE.Color(0xF3EFE6);
+const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+escena.add(new THREE.HemisphereLight(0xFFF6EC, 0xE8CFCF, 1.3));
+const sol = new THREE.DirectionalLight(0xFFF1DE, 2.4); sol.position.set(-2.5, 4, 5); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3 }); sol.shadow.radius = 6; sol.shadow.blurSamples = 12;
+escena.add(sol);
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0xEDE4D8, roughness: 0.95 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.5; suelo.receiveShadow = true; escena.add(suelo);
+
+const iconos = crearIconos(THREE, { movil, reduce, renderer });
+escena.add(iconos.grupo);
+let activo = 'marca';
+const nav = document.getElementById('nav');
+ICONOS.forEach((k) => { const b = document.createElement('button'); b.textContent = NOMBRES[k]; b.dataset.k = k; b.onclick = () => pon(k); nav.appendChild(b); });
+function pon(k) { activo = activo === k ? null : k; nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === activo)); }
+pon('marca'); activo = 'marca'; nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === activo));
+
+function ajusta() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+  const vertical = w / h < 1, tg = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  if (vertical) {
+    ICONOS.forEach((k, i) => iconos.piezas[k].position.set((i % 2 - 0.5) * 1.25, (i < 2 ? 0.7 : -0.7), 0)); suelo.visible = false;
+    const d = Math.max(1.4 / (tg * cam.aspect), 2.0 / tg); cam.position.set(0, 0.1, d); cam.lookAt(0, -0.05, 0);
+  } else {
+    ICONOS.forEach((k, i) => iconos.piezas[k].position.set((i - 1.5) * 1.3, 0, 0)); suelo.visible = true;
+    const d = Math.max(2.75 / (tg * cam.aspect), 1.25 / tg); cam.position.set(0, d * 0.1, d); cam.lookAt(0, -0.08, 0);
+  }
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', ajusta); ajusta();
+const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+const puntero = { x: 0, y: 0 }, meta = { x: 0, y: 0 };
+addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth * 2 - 1; meta.y = e.clientY / innerHeight * 2 - 1; });
+cv.addEventListener('click', (e) => {
+  v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); ray.setFromCamera(v2, cam);
+  const hit = ray.intersectObjects(iconos.grupo.children, true)[0];
+  if (hit) { let o = hit.object; while (o.parent && o.parent !== iconos.grupo) o = o.parent; pon(o.name.replace('icono-', '')); }
+});
+const reloj = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = reloj.getElapsedTime();
+  puntero.x += (meta.x - puntero.x) * 0.06; puntero.y += (meta.y - puntero.y) * 0.06;
+  ICONOS.forEach((k) => { const s = activo === k ? 1.15 : 1; iconos.piezas[k].scale.lerp(new THREE.Vector3(s, s, s), 0.08); });
+  iconos.actualiza({ t, activo, puntero });
+  renderer.render(escena, cam);
+});
+</script>
+</body>
+</html>
