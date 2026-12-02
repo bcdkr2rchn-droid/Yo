@@ -642,3 +642,244 @@ export function createStudioEnvironment(renderer) {
   });
   return texture;
 }
+
+// =========================================================
+// Vitrina de joyería: arco de oro, terciopelo y luz dorada
+// =========================================================
+
+let brushedGold = null;
+export function getBrushedGold() {
+  if (!brushedGold) {
+    brushedGold = new THREE.MeshPhysicalMaterial({
+      color: "#d9b77a",
+      metalness: 1,
+      roughness: 0.32,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.25,
+      envMapIntensity: 1.4
+    });
+  }
+  return brushedGold;
+}
+
+function starShape(outer, inner) {
+  const shape = new THREE.Shape();
+  for (let k = 0; k < 8; k += 1) {
+    const angle = (k * Math.PI) / 4 + Math.PI / 2;
+    const r = k % 2 === 0 ? outer : inner;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (k === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  return shape;
+}
+
+// Arco fino de oro con estrella en la clave y puntos, como en las piezas de la marca.
+export function createGoldArch({ halfWidth = 2.1, legHeight = 3.1, tube = 0.032 } = {}) {
+  const group = new THREE.Group();
+  const gold = getBrushedGold();
+  const w = halfWidth;
+  const L = legHeight;
+  const outline = [];
+  for (let i = 0; i <= 24; i += 1) outline.push(new THREE.Vector3(-w, (i / 24) * L, 0));
+  for (let i = 1; i <= 72; i += 1) {
+    const a = Math.PI - (i / 72) * Math.PI;
+    outline.push(new THREE.Vector3(Math.cos(a) * w, L + Math.sin(a) * w, 0));
+  }
+  for (let i = 1; i <= 24; i += 1) outline.push(new THREE.Vector3(w, L - (i / 24) * L, 0));
+  const arch = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline, false, "centripetal"), 360, tube, 14), gold);
+  arch.castShadow = true;
+  group.add(arch);
+
+  // Líneas interiores finas que bajan por los costados.
+  [-1, 1].forEach((side) => {
+    const points = [];
+    const r = w * 0.86;
+    for (let i = 0; i <= 12; i += 1) points.push(new THREE.Vector3(side * r, L * 0.5 + (i / 12) * L * 0.5, 0.02));
+    for (let i = 1; i <= 24; i += 1) {
+      const a = (side < 0 ? Math.PI : 0) + side * -1 * (i / 24) * (Math.PI * 0.3);
+      points.push(new THREE.Vector3(Math.cos(a) * r, L + Math.sin(a) * r, 0.02));
+    }
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 80, tube * 0.28, 8), gold));
+  });
+
+  // Puntos dorados en la parte alta del arco.
+  const dot = new THREE.SphereGeometry(tube * 0.7, 12, 10);
+  [0.62, 0.7, 0.78, 0.86, 1.14, 1.22, 1.3, 1.38].forEach((t) => {
+    const a = t * (Math.PI / 2);
+    const mesh = new THREE.Mesh(dot, gold);
+    mesh.position.set(Math.cos(a) * w * 0.92, L + Math.sin(a) * w * 0.92, 0.02);
+    group.add(mesh);
+  });
+
+  const star = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(starShape(0.12, 0.035), { depth: 0.025, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 2 }),
+    gold
+  );
+  star.position.set(0, L + w * 0.9, 0);
+  group.add(star);
+  group.userData.star = star;
+  return group;
+}
+
+// Terciopelo petróleo con fibra fina y brillo de pelo (sheen).
+export function createVelvetFloor() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, 512, 512);
+  const rand = seeded(77);
+  for (let k = 0; k < 26000; k += 1) {
+    const v = 110 + Math.round(rand() * 40);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(rand() * 512, rand() * 512, 1 + rand() * 1.5, 1);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(6, 6);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  // El terciopelo se desvanece hacia los bordes para fundirse con el fondo.
+  const fade = document.createElement("canvas");
+  fade.width = fade.height = 256;
+  const fctx = fade.getContext("2d");
+  const radial = fctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  radial.addColorStop(0, "#fff");
+  radial.addColorStop(0.16, "#fff");
+  radial.addColorStop(0.32, "#555");
+  radial.addColorStop(0.5, "#000");
+  fctx.fillStyle = radial;
+  fctx.fillRect(0, 0, 256, 256);
+  const alphaMap = new THREE.CanvasTexture(fade);
+  const material = new THREE.MeshPhysicalMaterial({
+    color: "#185657",
+    map: texture,
+    alphaMap,
+    transparent: true,
+    depthWrite: false,
+    roughness: 1,
+    metalness: 0,
+    sheen: 1,
+    sheenRoughness: 0.45,
+    sheenColor: new THREE.Color("#4f9e95"),
+    envMapIntensity: 0.25
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), material);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  return floor;
+}
+
+// Charco de luz dorada con destellos curvos sobre el terciopelo.
+export function createLightPool(size = 7) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const glow = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+  glow.addColorStop(0, "rgba(255, 214, 150, 0.55)");
+  glow.addColorStop(0.35, "rgba(240, 190, 120, 0.22)");
+  glow.addColorStop(1, "rgba(240, 190, 120, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.strokeStyle = "rgba(255, 220, 160, 0.22)";
+  ctx.lineWidth = 3;
+  const rand = seeded(19);
+  for (let k = 0; k < 9; k += 1) {
+    ctx.beginPath();
+    const y = 220 + rand() * 80;
+    ctx.moveTo(60 + rand() * 60, y + rand() * 30);
+    ctx.bezierCurveTo(180, y - 60 * rand(), 330, y + 60 * rand(), 450 - rand() * 60, y - 20 + rand() * 40);
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const pool = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size * 0.62),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
+  );
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = 0.01;
+  return pool;
+}
+
+// Gota de ámbar que brilla bajo la pieza.
+export function createAmberDrop() {
+  const profile = [];
+  for (let i = 0; i <= 24; i += 1) {
+    const t = i / 24;
+    const y = t * 0.36;
+    const r = Math.sin(Math.PI * Math.pow(t, 0.62)) * 0.085 * (1 - t * 0.35);
+    profile.push(new THREE.Vector2(Math.max(r, 0.0001), y));
+  }
+  const drop = new THREE.Mesh(
+    new THREE.LatheGeometry(profile, 32),
+    new THREE.MeshPhysicalMaterial({
+      color: "#d98a1f",
+      emissive: "#ff9a2e",
+      emissiveIntensity: 0.55,
+      roughness: 0.08,
+      clearcoat: 1,
+      envMapIntensity: 1.5
+    })
+  );
+  const light = new THREE.PointLight("#ffb05a", 3, 3, 2);
+  light.position.y = 0.1;
+  drop.add(light);
+  return drop;
+}
+
+// Bisel de oro que rodea la uña, como el engaste de una joya.
+export function createNailBezel(shape, length) {
+  const total = BED * (LENGTH_FACTORS[length] || LENGTH_FACTORS.mediana);
+  const points = [];
+  const steps = 70;
+  for (let s = 0; s <= steps; s += 1) {
+    const y = 0.015 + (s / steps) * (total - 0.03);
+    const x = halfWidth(shape, y, total) + 0.012;
+    points.push(new THREE.Vector3(x, y, surfaceZ(x - 0.012, y, total) - 0.01));
+  }
+  for (let s = steps; s >= 0; s -= 1) {
+    const y = 0.015 + (s / steps) * (total - 0.03);
+    const x = -(halfWidth(shape, y, total) + 0.012);
+    points.push(new THREE.Vector3(x, y, surfaceZ(x + 0.012, y, total) - 0.01));
+  }
+  const curve = new THREE.CatmullRomCurve3(points, true, "centripetal");
+  const bezel = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.028, 10, true), getBrushedGold());
+  bezel.castShadow = true;
+  return bezel;
+}
+
+// Escena completa de vitrina: piso, luz, arco opcional y gota de ámbar.
+export function buildVitrine(scene, renderer, { arch = true, drop = true, archSize = {} } = {}) {
+  scene.environment = createStudioEnvironment(renderer);
+  scene.environmentIntensity = 0.8;
+  const floor = createVelvetFloor();
+  scene.add(floor);
+  const pool = createLightPool(arch ? 7 : 11);
+  scene.add(pool);
+  const spot = new THREE.SpotLight("#ffe3b8", 70, 26, 0.42, 0.7, 1.4);
+  spot.position.set(0.6, 9, 4.5);
+  spot.target.position.set(0, 0.8, 0);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.0004;
+  spot.shadow.radius = 8;
+  scene.add(spot, spot.target);
+  const rim = new THREE.DirectionalLight("#f3d39a", 1.6);
+  rim.position.set(-5, 6, -7);
+  scene.add(rim, new THREE.HemisphereLight("#fff3e2", "#0a3d3f", 0.45));
+  const parts = { floor, pool, spot };
+  if (arch) {
+    parts.arch = createGoldArch(archSize);
+    parts.arch.position.z = -0.6;
+    scene.add(parts.arch);
+  }
+  if (drop) {
+    parts.drop = createAmberDrop();
+    scene.add(parts.drop);
+  }
+  return parts;
+}

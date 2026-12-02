@@ -3,26 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#052b2e">
-  <meta name="description" content="Flori Nails · nail studio a domicilio. Uñas esculturales, acrílicas, gel y nail art personalizado. Diseña tu set en 3D y envía tu idea.">
+  <meta name="theme-color" content="#031f21">
+  <meta name="description" content="Flori Nails · nail studio a domicilio. Uñas esculturales, acrílicas, gel y nail art personalizado. Descubre la colección en 3D y diseña tu set.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Flori Nails — Nail Studio a domicilio">
   <meta property="og:description" content="Tu momento de belleza, donde tú estés.">
   <meta property="og:image" content="assets/branding/optimized/portada.webp">
   <title>Flori Nails — Nail Studio a domicilio</title>
-  <link rel="icon" href="assets/branding/optimized/logo.webp">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="preload" as="image" href="assets/brand/brugmansias.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/gallery/optimized/IMG_1783.webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/site.css?v=atelier-2">
+  <link rel="stylesheet" href="css/site.css?v=maison-2">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
-  <script src="js/app.js?v=atelier-2" defer></script>
-  <script src="js/enhance.js?v=atelier-2" defer></script>
-  <script type="module" src="js/atelier3d.js?v=atelier-2"></script>
-  <script type="module" src="js/hero3d.js?v=atelier-2"></script>
+  <script src="js/app.js?v=maison-2" defer></script>
+  <script src="js/enhance.js?v=maison-2" defer></script>
+  <script type="module" src="js/showcase3d.js?v=maison-2"></script>
+  <script type="module" src="js/ritual3d.js?v=maison-2"></script>
+  <script type="module" src="js/atelier3d.js?v=maison-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -33,10 +34,10 @@
       <span class="brand__name"><strong>Flori Nails</strong><small>Nail Studio</small></span>
     </a>
     <nav class="primary-navigation" id="primary-navigation" aria-label="Navegación principal">
+      <a href="#coleccion">Colección</a>
       <a href="#galeria">Trabajos</a>
       <a href="#servicios">Servicios</a>
       <a href="#disena">Atelier 3D</a>
-      <a href="#guia">Formas</a>
       <a href="#domicilio">A domicilio</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
@@ -49,108 +50,211 @@
 
   <main id="contenido">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__botanical" aria-hidden="true">
+        <img src="assets/brand/brugmansias.webp" alt="" width="1672" height="941" fetchpriority="high">
+        <span class="sparkle sparkle--1"></span><span class="sparkle sparkle--2"></span><span class="sparkle sparkle--3"></span>
+      </div>
       <div class="hero__copy">
         <p class="eyebrow eyebrow--light">Nail studio a domicilio</p>
-        <h1 id="hero-title">Tu momento de belleza, <em>donde tú estés.</em></h1>
-        <p class="hero__lead">Uñas diseñadas a tu medida y realizadas con detalle de atelier, en la comodidad de tu casa.</p>
+        <h1 id="hero-title"><span class="hero__line">Tu momento</span> <span class="hero__line">de belleza,</span> <em class="hero__line">donde tú estés.</em></h1>
+        <p class="hero__lead">Uñas esculpidas, gel y nail art de autor, hechos con detalle de joyería en la comodidad de tu casa.</p>
         <div class="hero__actions">
           <a class="button button--pearl" href="#solicitud" data-booking-open>Reservar mi cita</a>
-          <a class="button button--ghost" href="#disena">Diseñar en 3D</a>
+          <a class="button button--ghost" href="#disena">Probar diseños en 3D</a>
         </div>
-        <ul class="hero__facts" aria-label="Lo esencial">
-          <li><strong>A domicilio</strong><span>Vamos a tu espacio</span></li>
-          <li><strong>A tu medida</strong><span>Forma, largo y color</span></li>
-          <li><strong>Sin sorpresas</strong><span>Todo se revisa contigo</span></li>
-        </ul>
+        <a class="hero__proof" href="#galeria">
+          <span class="hero__thumbs" aria-hidden="true">
+            <img src="assets/gallery/optimized/IMG_1783.webp" alt="" width="64" height="80">
+            <img src="assets/gallery/optimized/27E6CED9-DDB3-4069-97B6-4EDDB1710C58.webp" alt="" width="64" height="80">
+            <img src="assets/gallery/optimized/IMG_0443.webp" alt="" width="64" height="80">
+          </span>
+          <span class="hero__proof-text"><strong>35 trabajos reales</strong> Ver la galería de Flori →</span>
+        </a>
       </div>
-      <div class="hero__art">
-        <figure class="hero__photo">
-          <img src="assets/gallery/optimized/IMG_1783.webp" alt="Uñas almendradas en tono petróleo y carey hechas por Flori Nails" width="1200" height="1175" fetchpriority="high">
-        </figure>
-        <p class="hero__caption"><span>Trabajo original</span> Petróleo y carey</p>
+      <a class="hero__scroll" href="#coleccion" aria-label="Bajar a la colección"><span></span></a>
+    </section>
+
+    <section class="collection" id="coleccion" aria-labelledby="collection-title">
+      <div class="collection__copy">
+        <p class="eyebrow eyebrow--light"><span class="eyebrow__num">01</span> La colección</p>
+        <h2 id="collection-title">Uñas que se llevan <em>como joyas.</em></h2>
+        <p class="collection__lead">Seis diseños de autor en 3D. Gíralos con el dedo o el cursor y pruébalos en tu mano en el atelier.</p>
+        <div class="collection-caption" aria-live="polite">
+          <span class="collection-caption__index" id="showcase-index">01 / 06</span>
+          <strong id="showcase-name">Nácar joya</strong>
+          <span id="showcase-detail">Ovalada · nácar iridiscente engastado en oro</span>
+        </div>
+        <div class="collection-dots" id="showcase-dots" role="group" aria-label="Diseños de la colección"></div>
+        <div class="collection-controls" id="showcase-controls" hidden>
+          <button class="icon-button icon-button--light" type="button" id="showcase-prev" aria-label="Diseño anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-button icon-button--light" type="button" id="showcase-next" aria-label="Diseño siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="button button--pearl button--small" type="button" id="showcase-try">Probar en mi mano</button>
+        </div>
+      </div>
+      <div class="collection-stage" id="showcase-stage">
+        <img class="collection-stage__fallback" src="assets/brand/icono-press-on.webp" alt="Uña de nácar engastada en oro dentro de un arco dorado" width="900" height="900">
       </div>
     </section>
 
-    <section class="section gallery-section" id="galeria" aria-labelledby="gallery-title">
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Uñas esculturales</span><i></i><span>Gel semipermanente</span><i></i><span>Nail art a mano alzada</span><i></i><span>Cromados</span><i></i><span>Cat eye</span><i></i><span>Perlas y gemas</span><i></i><span>A domicilio</span><i></i>
+        <span>Uñas esculturales</span><i></i><span>Gel semipermanente</span><i></i><span>Nail art a mano alzada</span><i></i><span>Cromados</span><i></i><span>Cat eye</span><i></i><span>Perlas y gemas</span><i></i><span>A domicilio</span><i></i>
+      </div>
+    </div>
+
+    <section class="section reel-section" id="galeria" aria-labelledby="gallery-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Portafolio</p>
+          <p class="eyebrow"><span class="eyebrow__num">02</span> Portafolio</p>
           <h2 id="gallery-title">Diseños hechos <em>por Flori.</em></h2>
         </div>
-        <p class="section-head__aside">Cada foto es un trabajo real. Tócala para verla en grande y usarla como referencia en tu cita.</p>
+        <p class="section-head__aside">Trabajos reales. Desliza el carrusel y toca una foto para verla en grande o usarla como referencia.</p>
       </div>
-      <div class="gallery-toolbar">
+      <div class="reel-toolbar">
         <span class="gallery-count" id="gallery-count" aria-live="polite">Cargando trabajos…</span>
         <div class="gallery-filters" id="gallery-filters" aria-label="Filtros de la galería"></div>
+        <div class="reel-arrows">
+          <button class="icon-button" type="button" id="reel-prev" aria-label="Ver trabajos anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-button" type="button" id="reel-next" aria-label="Ver más trabajos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
-      <div class="gallery-grid" id="gallery-grid" aria-live="polite">
-        <p class="loading-note">Cargando fotografías…</p>
+      <div class="reel" id="gallery-reel">
+        <div class="reel__track" id="gallery-track" aria-live="polite">
+          <p class="loading-note">Cargando fotografías…</p>
+        </div>
       </div>
-      <div class="gallery-more-wrap">
-        <button class="button button--outline" id="gallery-more" type="button" hidden>Ver más trabajos <span class="count-badge" data-remaining>0</span></button>
-      </div>
+      <div class="reel-progress" aria-hidden="true"><span id="reel-progress"></span></div>
       <p class="visually-hidden" id="gallery-note"></p>
     </section>
 
     <section class="section services-section" id="servicios" aria-labelledby="services-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Servicios</p>
+          <p class="eyebrow"><span class="eyebrow__num">03</span> Servicios</p>
           <h2 id="services-title">Técnicas y cuidados <em>para tus manos.</em></h2>
         </div>
         <p class="section-head__aside">El precio depende del largo, la técnica y el diseño. Cuéntanos tu idea y Flori te envía la propuesta antes de confirmar.</p>
       </div>
+      <div class="signature-grid">
+        <article class="signature-card">
+          <img src="assets/brand/icono-esculturales.webp" alt="Uña de cristal tallado pintada con un pincel dorado dentro de un arco de oro" width="900" height="900" loading="lazy">
+          <div class="signature-card__body">
+            <span class="eyebrow">Técnica de autor</span>
+            <h3>Esculturales y acrílicas</h3>
+            <p>Largo y forma modelados a mano, con la curva justa y un acabado fino de cristal.</p>
+            <button class="service-row__button" type="button" data-booking-open data-service-id="unas-esculturales"><span>Consultar</span><span class="service-row__arrow" aria-hidden="true">→</span></button>
+          </div>
+        </article>
+        <article class="signature-card">
+          <img src="assets/brand/icono-kapping.webp" alt="Uña esmerilada sostenida por un anillo de oro con brillantes" width="900" height="900" loading="lazy">
+          <div class="signature-card__body">
+            <span class="eyebrow">Técnica de autor</span>
+            <h3>Esculpido y kapping</h3>
+            <p>Refuerzo de tu uña natural con gel para lucirla fuerte, pareja y con brillo duradero.</p>
+            <button class="service-row__button" type="button" data-booking-open data-service-id="gel-constructor"><span>Consultar</span><span class="service-row__arrow" aria-hidden="true">→</span></button>
+          </div>
+        </article>
+        <article class="signature-card">
+          <img src="assets/brand/icono-press-on.webp" alt="Uña de nácar engastada en oro con una gota de ámbar" width="900" height="900" loading="lazy">
+          <div class="signature-card__body">
+            <span class="eyebrow">Técnica de autor</span>
+            <h3>Press-on de joyería</h3>
+            <p>Sets hechos a mano y reutilizables, listos para ponértelos cuando los necesites.</p>
+            <button class="service-row__button" type="button" data-booking-open data-service-id="unas-press-on"><span>Consultar</span><span class="service-row__arrow" aria-hidden="true">→</span></button>
+          </div>
+        </article>
+      </div>
+      <h3 class="services-subtitle">Todos los servicios</h3>
       <div class="chip-row" id="service-tabs" role="group" aria-label="Filtrar servicios"></div>
-      <div class="service-grid" id="service-grid" aria-live="polite">
-        <p class="loading-note">Preparando servicios…</p>
+      <div class="services-layout">
+        <ol class="service-list" id="service-list" aria-live="polite">
+          <li class="loading-note">Preparando servicios…</li>
+        </ol>
+        <aside class="service-preview" id="service-preview" aria-hidden="true">
+          <div class="service-preview__frame">
+            <img id="service-preview-image" src="assets/gallery/optimized/IMG_0443.webp" alt="">
+          </div>
+          <p class="service-preview__name" id="service-preview-name">Uñas esculturales</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="ritual" id="ritual" aria-labelledby="ritual-title">
+      <header class="ritual__head ritual__head--top">
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__num">04</span> El ritual Flori</p>
+          <h2 id="ritual-title">Cada set, <em>paso a paso.</em></h2>
+          <p>Así nace un set Flori. Baja y mira cómo cada paso transforma la uña.</p>
+        </header>
+      <div class="ritual__visual">
+        <div class="ritual__stage" id="ritual-stage">
+          <span class="ritual__counter" aria-hidden="true"><span id="ritual-current">01</span> / 05</span>
+        </div>
+      </div>
+      <div class="ritual__steps">
+
+        <article class="ritual-step" data-step="0"><span class="ritual-step__num">01</span><h3>Preparación</h3><p>Limpiamos, cuidamos la cutícula y damos forma a tu uña natural. Todo empieza con una base sana.</p></article>
+        <article class="ritual-step" data-step="1"><span class="ritual-step__num">02</span><h3>Estructura</h3><p>Construimos el largo y la forma que elegiste, con la curva justa para que se vea fina y elegante.</p></article>
+        <article class="ritual-step" data-step="2"><span class="ritual-step__num">03</span><h3>Color</h3><p>El tono se aplica en capas finas para lograr un color profundo, uniforme y lleno de brillo.</p></article>
+        <article class="ritual-step" data-step="3"><span class="ritual-step__num">04</span><h3>Arte</h3><p>Trazos a mano alzada, cromados, perlas o gemas: el detalle que hace tu set único.</p></article>
+        <article class="ritual-step" data-step="4"><span class="ritual-step__num">05</span><h3>Brillo final</h3><p>Sellado con brillo espejo y cuidado final de la piel. Tu set está listo para lucir.</p><a class="button button--pearl" href="#disena">Diseñar mi set</a></article>
       </div>
     </section>
 
     <section class="atelier" id="disena" aria-labelledby="design-title">
       <div class="section-head section-head--light">
         <div>
-          <p class="eyebrow eyebrow--light">Atelier 3D</p>
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__num">05</span> Atelier 3D</p>
           <h2 id="design-title">Diseña tu set <em>en tiempo real.</em></h2>
         </div>
-        <p class="section-head__aside">Elige forma, largo, color y acabado. Gira tu set, toca cada uña para personalizarla y envíale tu idea a Flori.</p>
+        <p class="section-head__aside">Pruébate los diseños en una mano de exhibición. Elige forma, largo, color y acabado, toca cada uña para personalizarla y envíale tu idea a Flori.</p>
       </div>
       <div class="atelier__grid">
         <div class="atelier__preview">
           <div class="nail-stage" id="nail-stage">
-            <svg id="design-preview" class="nail-preview" viewBox="0 0 440 600" role="group" aria-label="Previsualización de una mano. Selecciona una uña para editarla."></svg>
+            <img class="nail-stage__fallback" src="assets/gallery/optimized/IMG_1782.webp" alt="Uñas en tonos naturales con detalles dorados hechas por Flori Nails" width="1118" height="1276">
           </div>
           <div class="stage-toolbar" id="stage-toolbar" hidden>
             <div class="segmented" role="group" aria-label="Encuadre">
-              <button type="button" data-view="set" aria-pressed="true">Set completo</button>
-              <button type="button" data-view="detalle" aria-pressed="false">Detalle</button>
+              <button type="button" data-view="mano" aria-pressed="true">Mano</button>
+              <button type="button" data-view="detalle" aria-pressed="false">De cerca</button>
             </div>
+            <div class="tone-row" id="hand-tones" role="group" aria-label="Tono de la mano" hidden></div>
             <div class="stage-toolbar__actions">
-              <button type="button" class="icon-button" id="stage-rotate" aria-pressed="false" aria-label="Girar el set automáticamente" title="Girar">
+              <button type="button" class="icon-button icon-button--light" id="stage-rotate" aria-pressed="false" aria-label="Girar el set automáticamente" title="Girar">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg>
               </button>
-              <button type="button" class="icon-button" id="design-save" hidden aria-label="Guardar imagen de mi diseño" title="Guardar imagen">
+              <button type="button" class="icon-button icon-button--light" id="design-save" hidden aria-label="Guardar imagen de mi diseño" title="Guardar imagen">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
               </button>
             </div>
           </div>
-          <p class="stage-hint" id="nail-stage-status">Arrastra para girar · toca una uña para editarla</p>
+          <p class="stage-hint" id="nail-stage-status">Arrastra para girar la mano · toca una uña para editarla</p>
           <p class="design-proposal" id="design-proposal" aria-live="polite"></p>
         </div>
 
         <form class="design-controls" id="design-form">
-          <div class="control-row control-row--top">
-            <label class="field field--grow" for="design-preset"><span class="field__label">Punto de partida</span>
-              <select id="design-preset" name="preset">
-                <option value="">Diseño libre</option>
-                <option value="perla">Nácar sereno</option>
-                <option value="petroleo">Petróleo y oro</option>
-                <option value="jardin">Jardín botánico</option>
-                <option value="luz">Luz de espejo</option>
-                <option value="bruma">Bruma rosada</option>
-                <option value="noche">Noche pulida</option>
-              </select>
-            </label>
-            <button type="button" class="button button--outline-light button--small" id="design-surprise">Sorpréndeme</button>
+          <div class="control-top">
+            <p class="control-top__label">Estilos de partida</p>
+            <div class="preset-row" role="group" aria-label="Estilos de partida">
+              <button type="button" class="preset-chip" data-preset="petroleo" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#073b3e;--b:#c5a36d"></span>Petróleo y oro</button>
+              <button type="button" class="preset-chip" data-preset="perla" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#e5dbe0;--b:#f4eadb"></span>Nácar sereno</button>
+              <button type="button" class="preset-chip" data-preset="luz" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#aeb7bd;--b:#f4eadb"></span>Luz de espejo</button>
+              <button type="button" class="preset-chip" data-preset="noche" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#182b49;--b:#783b51"></span>Noche pulida</button>
+              <button type="button" class="preset-chip" data-preset="jardin" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#a7b09a;--b:#f4eadb"></span>Jardín botánico</button>
+              <button type="button" class="preset-chip" data-preset="bruma" aria-pressed="false"><span class="preset-chip__swatch" style="--a:#c4798c;--b:#cba397"></span>Bruma rosada</button>
+              <button type="button" class="preset-chip preset-chip--surprise" id="design-surprise">Sorpréndeme</button>
+            </div>
+            <label class="visually-hidden" for="design-preset">Estilo de partida</label>
+            <select class="visually-hidden" id="design-preset" name="preset" tabindex="-1">
+              <option value="">Diseño libre</option>
+              <option value="perla">Nácar sereno</option>
+              <option value="petroleo">Petróleo y oro</option>
+              <option value="jardin">Jardín botánico</option>
+              <option value="luz">Luz de espejo</option>
+              <option value="bruma">Bruma rosada</option>
+              <option value="noche">Noche pulida</option>
+            </select>
           </div>
 
           <fieldset class="control-group">
@@ -222,10 +326,10 @@
     <section class="section shape-section" id="guia" aria-labelledby="guide-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Guía de formas</p>
+          <p class="eyebrow"><span class="eyebrow__num">06</span> Guía de formas</p>
           <h2 id="guide-title">Encuentra tu <em>silueta.</em></h2>
         </div>
-        <p class="section-head__aside">Toca una forma para probarla en tu set 3D.</p>
+        <p class="section-head__aside">Pasa el cursor o toca una forma para verla girar en 3D. Elígela y pruébala en tu mano.</p>
       </div>
       <div class="shape-grid">
         <button class="shape-card" type="button" data-shape-select="almendra"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Almendra</strong><span>Laterales suaves y punta afinada. Estiliza los dedos.</span></button>
@@ -233,7 +337,7 @@
         <button class="shape-card" type="button" data-shape-select="squoval"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Cuadrada suave</strong><span>Lados rectos con esquinas pulidas. Práctica.</span></button>
         <button class="shape-card" type="button" data-shape-select="cuadrada"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Cuadrada</strong><span>Lados rectos y borde definido. Moderna.</span></button>
         <button class="shape-card" type="button" data-shape-select="bailarina"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Bailarina</strong><span>Se estrecha hacia una punta plana. Elegante.</span></button>
-        <button class="shape-card" type="button" data-shape-select="coffin"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Coffin</strong><span>Más angulosa y con punta plana amplia. Atrevida.</span></button>
+        <button class="shape-card" type="button" data-shape-select="coffin"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Coffin</strong><span>Más angulosa, con punta plana amplia. Atrevida.</span></button>
         <button class="shape-card" type="button" data-shape-select="stiletto"><span class="shape-guide-photo" aria-hidden="true"></span><strong>Stiletto</strong><span>Larga y con punta marcada. Dramática.</span></button>
       </div>
       <p class="shape-status" id="shape-guide-status" aria-live="polite"></p>
@@ -244,7 +348,7 @@
         <img src="assets/gallery/optimized/Photoroom_20251012_204022.webp" alt="Manos con uñas francesas negras durante una sesión de Flori Nails" width="1248" height="832" loading="lazy">
       </div>
       <div class="home-section__copy">
-        <p class="eyebrow eyebrow--light">A domicilio</p>
+        <p class="eyebrow eyebrow--light"><span class="eyebrow__num">07</span> A domicilio</p>
         <h2 id="home-service-title">Tu idea, <em>en tu espacio.</em></h2>
         <p class="home-section__lead">Flori lleva el estudio hasta ti. Antes de la visita revisan juntas el diseño, la fecha y el precio.</p>
         <ol class="steps">
@@ -303,7 +407,7 @@
         <img src="assets/gallery/optimized/IMG_1782.webp" alt="Uñas en tonos naturales con elementos dorados" width="1118" height="1276" loading="lazy">
       </div>
       <div class="about-section__copy">
-        <p class="eyebrow">Flori Nails</p>
+        <p class="eyebrow"><span class="eyebrow__num">08</span> Flori Nails</p>
         <h2 id="about-title">Un detalle <em>muy personal.</em></h2>
         <p>Cada set nace de una conversación: tu estilo, tu rutina y la ocasión. Flori diseña a mano alzada, cuida la forma de tu uña natural y trabaja sin prisas, en tu espacio.</p>
         <div class="care-grid" id="cuidados">
@@ -316,7 +420,7 @@
 
     <section class="section faq-section" id="preguntas" aria-labelledby="faq-title">
       <div class="section-head section-head--stack">
-        <p class="eyebrow">Preguntas frecuentes</p>
+        <p class="eyebrow"><span class="eyebrow__num">09</span> Preguntas frecuentes</p>
         <h2 id="faq-title">Antes de <em>reservar.</em></h2>
       </div>
       <div class="faq-list">
@@ -353,14 +457,21 @@
   </main>
 
   <footer class="site-footer">
+    <div class="footer-cta">
+      <img class="footer-emblem" src="assets/brand/emblema-tres-unas.webp" alt="" width="1200" height="800" loading="lazy">
+      <p class="eyebrow eyebrow--light">Reserva</p>
+      <h2>Tu momento de belleza, <em>donde tú estés.</em></h2>
+      <a class="button button--pearl" href="#solicitud" data-booking-open>Reservar mi cita</a>
+    </div>
     <div class="site-footer__main">
       <a class="brand brand--footer" href="#inicio">
         <img class="brand__logo" src="assets/branding/optimized/logo.webp" alt="" width="64" height="64" loading="lazy">
         <span class="brand__name"><strong>Flori Nails</strong><small>Nail Studio</small></span>
       </a>
-      <p class="site-footer__tagline">Tu momento de belleza, <em>donde tú estés.</em></p>
       <nav class="site-footer__links" aria-label="Enlaces del pie">
+        <a href="#coleccion">Colección</a>
         <a href="#galeria">Trabajos</a>
+        <a href="#ritual">El ritual</a>
         <a href="#servicios">Servicios</a>
         <a href="#disena">Atelier 3D</a>
         <a href="#guia">Formas</a>
@@ -371,6 +482,7 @@
         <div id="contact-links" class="contact-links"></div>
       </div>
     </div>
+    <p class="footer-wordmark" aria-hidden="true">Flori Nails</p>
     <div class="site-footer__bottom">
       <span>© <span id="current-year"></span> Flori Nails</span>
       <span>Fotografías de trabajos originales</span>
