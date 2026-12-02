@@ -238,7 +238,7 @@ const objetivo = (w, h, prof) => {
   return new THREE.WebGLRenderTarget(w, h, o);
 };
 
-export async function arrancaCasa({ canvas, reduce = false, progreso = () => {} } = {}) {
+export async function arrancaCasa({ canvas, reduce = false, progreso = () => {}, tam = null } = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: true }); } catch (e) { return null; }
   if (!renderer.capabilities.isWebGL2) { renderer.dispose(); return null; }
@@ -405,8 +405,10 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {} 
   const camOrto = new THREE.Camera();
   let rtE, rtD, rtC, W = 1, H = 1, dpr = 1;
   function ajusta() {
-    W = innerWidth; H = innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, W * H > 2.2e6 ? 1.2 : 1.5);
+    // tamaño del cuadro: la ventana, o el escenario de 1920 × 1080 de la vista de escritorio (a escala en la pantalla)
+    const tm = tam ? tam() : { W: innerWidth, H: innerHeight, escala: 1 };
+    W = tm.W; H = tm.H;
+    dpr = Math.min((window.devicePixelRatio || 1) * (tm.escala || 1), 1.5, Math.sqrt(3.8e6 / (W * H)));
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     [rtE, rtD, rtC, rtEsp].forEach((r) => r && r.dispose());
@@ -416,7 +418,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {} 
     uDof.uRes.value.set(w, h); uFin.uRes.value.set(w, h);
     uDof.uMax.value = 13 * dpr * Math.max(1, W / 1920);
     V.redimensiona(w, h);
-    cam.aspect = W / H; cam.updateProjectionMatrix();
+    cam.aspect = W / H; cam.fov = W / H < 1 ? 62 : W / H < 1.4 ? 55 : 50; cam.updateProjectionMatrix();   // en vertical se abre un poco el campo
   }
   addEventListener('resize', ajusta); ajusta();
 
