@@ -220,7 +220,7 @@ function normalizeText(value) {
 
 function formatPrice(amount) {
   const currency = state.config?.pricing?.currency;
-  if (!Number.isFinite(amount) || !currency) return "A consultar";
+  if (!Number.isFinite(amount) || !currency) return "Precio a consultar";
   try {
     return new Intl.NumberFormat("es", {
       style: "currency",
@@ -228,7 +228,7 @@ function formatPrice(amount) {
     }).format(amount);
   } catch (error) {
     console.error("La moneda configurada no es válida.", error);
-    return "Precio por confirmar";
+    return "Precio a consultar";
   }
 }
 
@@ -238,6 +238,7 @@ function initializePage({ config, services, gallery }) {
   state.gallery = gallery.items;
   state.galleryData = gallery;
 
+  renderServiceTabs();
   renderServices();
   renderBookingServices();
   renderGalleryFilters();
@@ -262,59 +263,61 @@ function initializePage({ config, services, gallery }) {
   byId("current-year").textContent = String(new Date().getFullYear());
 }
 
-function createServiceOrnament(service, index) {
-  const frame = makeElement("div", "service-card__ornament");
-  frame.setAttribute("aria-hidden", "true");
-  const image = makeElement("img", "service-card__photo");
-  image.src = service.photo;
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.width = 1200;
-  image.height = 1450;
-  frame.append(image);
-  frame.dataset.serviceOrder = String(index);
-  return frame;
+function renderServiceTabs() {
+  const tabs = byId("service-tabs");
+  if (!tabs) return;
+  const groups = [...new Set(state.services.map((service) => service.group).filter(Boolean))];
+  tabs.replaceChildren();
+  ["Todos", ...groups].forEach((group) => {
+    const button = makeElement("button", "chip", group);
+    button.type = "button";
+    button.dataset.group = group;
+    button.setAttribute("aria-pressed", String((state.serviceGroup || "Todos") === group));
+    button.addEventListener("click", () => {
+      state.serviceGroup = group;
+      tabs.querySelectorAll(".chip").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      renderServices();
+    });
+    tabs.append(button);
+  });
 }
 
 function renderServices() {
   const grid = byId("service-grid");
   grid.replaceChildren();
+  const group = state.serviceGroup || "Todos";
+  const visible = state.services.filter((service) => group === "Todos" || service.group === group);
 
-  state.services.forEach((service, index) => {
+  visible.forEach((service, index) => {
     const card = makeElement("article", "service-card");
-    const imageFrame = createServiceOrnament(service, index);
+    const media = makeElement("div", "service-card__media");
+    const image = makeElement("img");
+    image.src = service.photo;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.width = 800;
+    image.height = 1000;
+    media.append(image);
 
-    const status = makeElement("span", "service-card__status", service.active ? "Solicitable" : "Por confirmar");
-    imageFrame.append(status);
-
-    const content = makeElement("div", "service-card__body");
-    content.append(makeElement("span", "service-card__group", service.group || "Servicios"));
-    content.append(makeElement("h3", "", service.name));
-    content.append(makeElement("span", "service-card__price", service.active ? formatPrice(service.price) : "A consultar"));
-    content.append(makeElement(
-      "p",
-      "service-card__description",
-      service.active
-        ? service.description || "Consulta los detalles con Flori Nails."
-        : "Detalles y disponibilidad por confirmar."
-    ));
-
-    const actions = makeElement("div", "service-card__actions");
-    const duration = service.active && Number.isFinite(service.duration) && service.duration > 0
-      ? `${service.duration} min aprox.`
-      : "Duración por confirmar";
-    actions.append(makeElement("span", "service-card__duration", service.active ? duration : "Precio y duración por confirmar"));
-    const button = makeElement("button", "service-card__button", service.inquiryEnabled || service.active ? "Consultar ↗" : "No disponible");
+    const body = makeElement("div", "service-card__body");
+    body.append(makeElement("span", "service-card__group", service.group || "Servicio"));
+    body.append(makeElement("h3", "", service.name));
+    body.append(makeElement("p", "service-card__description", service.description || "Consulta los detalles con Flori Nails."));
+    const footer = makeElement("div", "service-card__footer");
+    const duration = Number.isFinite(service.duration) && service.duration > 0 ? ` · ${service.duration} min` : "";
+    footer.append(makeElement("span", "service-card__price", `${formatPrice(service.active ? service.price : null)}${service.active ? duration : ""}`));
+    const button = makeElement("button", "service-card__button");
     button.type = "button";
-    button.disabled = !service.inquiryEnabled && !service.active;
     button.dataset.bookingOpen = "";
     button.dataset.serviceId = service.id;
     button.setAttribute("aria-label", `Consultar ${service.name}`);
-    actions.append(button);
-    content.append(actions);
-    card.append(imageFrame, content);
-    card.style.setProperty("--service-order", String(index));
+    button.append(document.createTextNode("Consultar"), makeElement("span", "", "→"));
+    button.querySelector("span").setAttribute("aria-hidden", "true");
+    footer.append(button);
+    body.append(footer);
+    card.append(media, body);
+    card.style.setProperty("--i", String(index));
     grid.append(card);
   });
 }
@@ -343,14 +346,14 @@ function renderBookingServices() {
       label.htmlFor = input.id;
       label.append(
         makeElement("strong", "", service.name),
-        makeElement("small", "", service.active ? formatPrice(service.price) : "Categoría por confirmar · A consultar")
+        makeElement("small", "", service.group || "Servicio")
       );
       wrapper.append(input, label);
       container.append(wrapper);
     });
 
   if (!container.childElementCount) {
-    container.append(makeElement("p", "empty-note", "No hay categorías habilitadas para consulta. Actualiza data/services.json para activar servicios o solicitudes de información."));
+    container.append(makeElement("p", "empty-note", "Escríbenos qué te gustaría hacerte y lo revisamos contigo."));
   }
 }
 
@@ -362,143 +365,130 @@ function renderGalleryFilters() {
     const values = [...new Set(
       state.gallery.flatMap((item) => Array.isArray(item.tags?.[filter.id]) ? item.tags[filter.id] : [])
     )].sort((a, b) => a.localeCompare(b, "es"));
+    if (values.length < 2) return;
     const select = makeElement("select", "gallery-filter");
     select.id = `filter-${filter.id}`;
     select.setAttribute("aria-label", `Filtrar por ${filter.label.toLocaleLowerCase("es")}`);
-
-    const placeholder = makeElement("option", "", values.length ? `Todas · ${filter.label}` : `${filter.label} · por clasificar`);
+    const placeholder = makeElement("option", "", `${filter.label}: todas`);
     placeholder.value = "";
     select.append(placeholder);
-
     values.forEach((value) => {
       const option = makeElement("option", "", value);
       option.value = value;
       select.append(option);
     });
-
-    select.disabled = values.length === 0;
     select.addEventListener("change", () => {
       state.galleryFilters[filter.id] = select.value;
-      state.galleryPage = 0;
+      state.galleryVisible = getGalleryPageSize();
+      select.classList.toggle("is-active", Boolean(select.value));
       renderGallery();
     });
     container.append(select);
   });
-
-  const uncategorized = state.galleryData.filters
-    .filter((filter) => !state.gallery.some((item) => item.tags?.[filter.id]?.length))
-    .map((filter) => filter.label.toLocaleLowerCase("es"));
-  const note = byId("gallery-note");
-  if (uncategorized.length) {
-    note.textContent = `Las fotos conservan su encuadre completo. Los filtros de ${uncategorized.join(", ")} están pendientes de clasificación.`;
-  } else {
-    note.textContent = "Las fotografías se muestran completas, sin recortar el encuadre, y sirven como inspiración general.";
-  }
 }
 
 function getGalleryPageSize() {
-  return window.matchMedia("(max-width: 760px)").matches ? 1 : 2;
+  return window.matchMedia("(max-width: 760px)").matches ? 6 : 9;
 }
 
 function renderGallery() {
   const grid = byId("gallery-grid");
   const count = byId("gallery-count");
+  const more = byId("gallery-more");
   const filtered = state.gallery.filter((item) =>
     Object.entries(state.galleryFilters).every(([key, value]) => {
       if (!value) return true;
       return Array.isArray(item.tags?.[key]) && item.tags[key].includes(value);
     })
   );
-  grid.replaceChildren();
+  if (!state.galleryVisible) state.galleryVisible = getGalleryPageSize();
+  const shown = filtered.slice(0, state.galleryVisible);
+  const previousCount = grid.querySelectorAll(".gallery-card").length;
+  const appendOnly = state.galleryAppend && previousCount > 0 && previousCount < shown.length;
+  state.galleryAppend = false;
+  if (!appendOnly) grid.replaceChildren();
   count.textContent = `${filtered.length} ${filtered.length === 1 ? "trabajo" : "trabajos"}`;
-  state.galleryPageSize = getGalleryPageSize();
-  const pageCount = Math.ceil(filtered.length / state.galleryPageSize);
-  state.galleryPage = Math.min(state.galleryPage, Math.max(0, pageCount - 1));
-  const controls = byId("gallery-book-controls");
-  const pageStatus = byId("gallery-page-status");
-  const previous = byId("gallery-page-previous");
-  const next = byId("gallery-page-next");
-  controls.hidden = pageCount < 2;
-  const pageLabel = state.galleryPageSize === 1 ? "Página" : "Doble página";
-  pageStatus.textContent = `${pageLabel} ${state.galleryPage + 1} de ${Math.max(1, pageCount)}`;
-  previous.disabled = state.galleryPage === 0;
-  next.disabled = state.galleryPage >= pageCount - 1;
 
   if (!filtered.length) {
-    grid.append(makeElement("p", "empty-note", "No hay fotografías clasificadas con esos filtros. Prueba otra combinación o completa las etiquetas de la galería."));
+    grid.append(makeElement("p", "empty-note", "No hay trabajos con esa combinación. Prueba con otros filtros."));
+    more.hidden = true;
     return;
   }
 
-  const firstItem = state.galleryPage * state.galleryPageSize;
-  const pageItems = filtered.slice(firstItem, firstItem + state.galleryPageSize);
-  pageItems.forEach((item) => {
+  shown.slice(appendOnly ? previousCount : 0).forEach((item, index) => {
     const figure = makeElement("figure", "gallery-card");
+    figure.style.setProperty("--i", String(index));
     const button = makeElement("button", "gallery-card__button");
     button.type = "button";
     button.dataset.galleryId = item.id;
-    button.setAttribute("aria-label", `Ampliar fotografía: ${item.title}`);
-
+    button.setAttribute("aria-label", `Ver en grande: ${item.title}`);
     const image = makeElement("img");
     image.src = item.image;
     image.alt = item.alt;
     image.loading = "lazy";
     image.decoding = "async";
-    image.width = 1200;
-    image.height = 1450;
-    const jewel = makeElement("span", "gallery-card__jewel");
-    jewel.setAttribute("aria-hidden", "true");
-    button.append(image, jewel, makeElement("span", "gallery-card__zoom", "Ampliar ↗"));
-
+    const zoom = makeElement("span", "gallery-card__zoom", "Ver");
+    zoom.setAttribute("aria-hidden", "true");
+    button.append(image, zoom);
     const caption = makeElement("figcaption");
     caption.append(makeElement("strong", "", item.title));
-    caption.append(makeElement("span", "", "Trabajo original"));
+    const tag = item.tags?.style?.[0] || item.tags?.shape?.[0];
+    if (tag) caption.append(makeElement("span", "", tag));
     figure.append(button, caption);
     grid.append(figure);
   });
 
-  if (state.galleryPageSize === 2 && pageItems.length === 1) {
-    const blankPage = makeElement("div", "gallery-card gallery-card--blank");
-    blankPage.setAttribute("aria-hidden", "true");
-    grid.append(blankPage);
-  }
+  const remaining = filtered.length - shown.length;
+  more.hidden = remaining <= 0;
+  more.querySelector("[data-remaining]").textContent = String(remaining);
 }
 
 function renderShapeGuidePhotos() {
-  const tagNames = {
-    almendra: "Almendra",
-    cuadrada: "Cuadrada",
-    coffin: "Coffin",
-    stiletto: "Stiletto",
-    ovalada: "Ovalada",
-    bailarina: "Bailarina",
-    squoval: "Cuadrada suave"
-  };
-  const unclassified = state.gallery.filter((item) => !item.tags?.shape?.length);
-  const used = new Set();
-
-  document.querySelectorAll("[data-shape-select]").forEach((button, index) => {
-    const shape = button.dataset.shapeSelect;
-    const tag = tagNames[shape];
-    const matching = state.gallery.find((item) =>
-      !used.has(item.id) && item.tags?.shape?.includes(tag)
-    );
-    const photo = matching || unclassified.find((item) => !used.has(item.id)) || state.gallery[index];
+  // Siluetas dibujadas como respaldo; la vista 3D las sustituye por renders.
+  document.querySelectorAll("[data-shape-select]").forEach((button) => {
     const frame = button.querySelector(".shape-guide-photo");
-    if (!photo || !frame) return;
-    used.add(photo.id);
-
-    const image = makeElement("img");
-    image.src = photo.image;
-    image.alt = "";
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.width = 1200;
-    image.height = 1450;
-    frame.replaceChildren(image);
-    if (!matching) {
-      frame.append(makeElement("span", "shape-guide-photo__note", "Referencia general"));
-    }
+    if (!frame || frame.childElementCount) return;
+    const svg = svgElement("svg", { viewBox: "-70 -10 140 230", "aria-hidden": "true" });
+    svg.append(svgElement("path", { d: nailOutlinePath(button.dataset.shapeSelect), class: "shape-outline" }));
+    frame.append(svg);
   });
+}
+
+function nailHalfWidth(shape, y, total) {
+  let width = 0.42 * (1 + 0.05 * Math.min(y, 1));
+  if (y < 0.24) {
+    const t = 1 - y / 0.24;
+    width *= Math.sqrt(Math.max(0, 1 - t * t)) * 0.86 + 0.14 * (1 - t);
+  }
+  const rounded = (radius) => {
+    const start = total - radius;
+    if (y <= start) return 1;
+    const t = (y - start) / radius;
+    return Math.sqrt(Math.max(0, 1 - t * t));
+  };
+  const taper = (from) => Math.min(Math.max((y - from) / (total - from), 0), 1);
+  switch (shape) {
+    case "cuadrada": return width * (0.18 + 0.82 * rounded(0.05));
+    case "squoval": return width * (0.32 + 0.68 * rounded(0.22));
+    case "ovalada": return width * rounded(Math.min(0.52, total * 0.42));
+    case "stiletto": { const t = taper(0.55); return width * (1 - t) * (1 + 0.55 * t); }
+    case "coffin": { const t = taper(0.82); return width * (1 - 0.42 * t) * (0.35 + 0.65 * rounded(0.035)); }
+    case "bailarina": { const t = taper(0.9); return width * (1 - 0.5 * Math.pow(t, 1.35)) * (0.35 + 0.65 * rounded(0.035)); }
+    default: { const t = taper(0.72); return width * Math.pow(Math.max(0, 1 - t * t), 0.62); }
+  }
+}
+
+function nailOutlinePath(shape) {
+  const total = 1.7;
+  const scale = 120;
+  const points = [];
+  for (let step = 0; step <= 60; step += 1) {
+    const y = (step / 60) * total;
+    points.push([nailHalfWidth(shape, y, total) * scale, (total - y) * scale]);
+  }
+  const right = points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`);
+  const left = points.slice().reverse().map(([x, y]) => `${(-x).toFixed(1)} ${y.toFixed(1)}`);
+  return `M ${right.join(" L ")} L ${left.join(" L ")} Z`;
 }
 
 function renderDesignerControls() {
@@ -1229,11 +1219,12 @@ function configureBooking() {
   const phone = String(state.config.brand.whatsappNumber || "").replace(/\D/g, "");
   const whatsappButton = byId("send-whatsapp");
   const channelStatus = byId("booking-channel-status");
-  whatsappButton.disabled = phone.length < 7;
+  whatsappButton.hidden = phone.length < 7;
   state.whatsappPhone = phone;
   channelStatus.textContent = phone.length >= 7
-    ? "Al continuar se abrirá WhatsApp con el número comercial configurado. Revisa el resumen y envía el mensaje desde esa aplicación."
-    : "WhatsApp aún no está configurado. La solicitud se puede revisar y copiar, pero no se enviará a ningún lugar hasta añadir el número comercial en data/config.json.";
+    ? "Se abrirá WhatsApp con tu solicitud lista. Revísala y envíala; Flori te responderá para confirmar."
+    : "Copia tu solicitud y envíasela a Flori por mensaje. Ella te confirmará fecha, precio y disponibilidad.";
+  byId("copy-request").classList.toggle("button-pearl", phone.length < 7);
 
   const timeSelect = byId("booking-time");
   timeSelect.replaceChildren();
@@ -1522,7 +1513,7 @@ function renderBookingReview() {
   if (byId("booking-variations").value.trim()) rows.push(["Variaciones", byId("booking-variations").value.trim()]);
   if (byId("booking-address-notes").value.trim()) rows.push(["Indicaciones", byId("booking-address-notes").value.trim()]);
   if (byId("booking-contact-note").value.trim()) rows.push(["Nota", byId("booking-contact-note").value.trim()]);
-  rows.push(["Precio", estimate ? `Estimación no vinculante: ${formatCurrency(estimate.amount, estimate.currency)}` : "Por cotizar; no se ha configurado una tarifa completa."]);
+  rows.push(["Precio", estimate ? `Estimación orientativa: ${formatCurrency(estimate.amount, estimate.currency)}` : "Te lo confirma Flori al revisar tu idea"]);
 
   rows.forEach(([label, value]) => {
     const row = makeElement("dl", "review-row");
@@ -1587,13 +1578,13 @@ function buildRequestMessage() {
 
 function sendBookingToWhatsApp() {
   if (!state.whatsappPhone || state.whatsappPhone.length < 7) {
-    setStatus(byId("booking-send-status"), "No hay un número comercial configurado. Puedes copiar el resumen y compartirlo cuando Flori Nails publique un canal de contacto.", true);
+    setStatus(byId("booking-send-status"), "Copia tu solicitud y envíasela a Flori por mensaje.");
     return;
   }
   const text = encodeURIComponent(buildRequestMessage());
   const url = `https://wa.me/${state.whatsappPhone}?text=${text}`;
   window.open(url, "_blank", "noopener,noreferrer");
-  setStatus(byId("booking-send-status"), "Se solicitó abrir WhatsApp. Si tu navegador no lo abrió, copia el resumen; la cita aún requiere confirmación profesional.");
+  setStatus(byId("booking-send-status"), "Abriendo WhatsApp… Si no se abre, copia la solicitud y pégala en el chat.");
 }
 
 async function copyBookingSummary() {
@@ -1602,18 +1593,22 @@ async function copyBookingSummary() {
   try {
     if (!navigator.clipboard?.writeText) throw new Error("El navegador no ofrece acceso al portapapeles.");
     await navigator.clipboard.writeText(text);
-    setStatus(byId("booking-send-status"), "Resumen copiado. Puedes pegarlo en el canal de contacto que Flori Nails configure.");
+    setStatus(byId("booking-send-status"), "Solicitud copiada. Pégala en tu chat con Flori Nails.");
   } catch (error) {
     console.error("No se pudo copiar automáticamente el resumen.", error);
     fallback.value = text;
     fallback.hidden = false;
     fallback.focus();
     fallback.select();
-    setStatus(byId("booking-send-status"), "El navegador no permitió copiarlo automáticamente. El resumen está seleccionado para copiarlo manualmente.");
+    setStatus(byId("booking-send-status"), "Tu solicitud está seleccionada abajo para que la copies.");
   }
 }
 
 function configureCoverage() {
+  if (!state.config.coverage?.enabled) {
+    byId("coverage-form").hidden = true;
+    return;
+  }
   const areaInput = byId("coverage-area");
   const kindSelect = byId("coverage-kind");
   const updateAreaHint = () => {
@@ -1651,7 +1646,7 @@ function connectCoverage() {
     };
     const kindLabel = kindLabels[kind] || "zona";
     if (!coverage.enabled) {
-      result.textContent = `La cobertura para el ${kindLabel} ${area} todavía no está configurada. Puedes incluir esta zona en tu solicitud y pedir confirmación.`;
+      result.textContent = `Indica ${area} en tu solicitud y Flori te confirmará la visita.`;
       return;
     }
 
@@ -1694,13 +1689,13 @@ function configurePressOn() {
   catalog.replaceChildren();
 
   if (!pressOn.enabled) {
-    catalog.append(makeElement("p", "press-on-status", "Categoría por confirmar · catálogo y medidas pendientes."));
+    byId("press-on").hidden = true;
     return;
   }
 
   const items = pressOn.catalog.filter((item) => item.active);
   if (!items.length) {
-    catalog.append(makeElement("p", "press-on-status", "La categoría está habilitada, pero todavía no hay modelos confirmados en el catálogo."));
+    catalog.append(makeElement("p", "press-on-status", "Pregunta por los modelos disponibles."));
   } else {
     const list = makeElement("div", "press-on-product-list");
     items.forEach((item) => {
@@ -1730,7 +1725,7 @@ function configurePressOn() {
   if (Array.isArray(pressOn.sizes) && pressOn.sizes.length) {
     catalog.append(makeElement("p", "press-on-status", `Medidas disponibles: ${pressOn.sizes.join(", ")}`));
   } else {
-    catalog.append(makeElement("p", "press-on-status", "La guía de medidas todavía está pendiente de completar."));
+    catalog.append(makeElement("p", "press-on-status", "Te ayudamos a encontrar tu medida."));
   }
 }
 
@@ -1800,9 +1795,8 @@ function configureSocialLinks() {
     emailLink.href = `mailto:${email}`;
     contactContainer.append(emailLink);
   }
-  if (!contactContainer.childElementCount) {
-    contactContainer.append(makeElement("span", "", "Canales directos por confirmar"));
-  }
+  contactContainer.hidden = !contactContainer.childElementCount;
+  container.hidden = !container.childElementCount;
 }
 
 function configureMetadata() {
@@ -1821,13 +1815,10 @@ function configureMetadata() {
 
 function connectGallery() {
   const dialog = byId("gallery-dialog");
-  byId("gallery-page-previous").addEventListener("click", () => changeGalleryPage(-1));
-  byId("gallery-page-next").addEventListener("click", () => changeGalleryPage(1));
-  window.addEventListener("resize", () => {
-    if (state.galleryPageSize !== getGalleryPageSize()) {
-      state.galleryPage = 0;
-      renderGallery();
-    }
+  byId("gallery-more").addEventListener("click", () => {
+    state.galleryVisible += getGalleryPageSize();
+    state.galleryAppend = true;
+    renderGallery();
   });
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-gallery-id]");
@@ -1851,17 +1842,6 @@ function connectGallery() {
   });
 }
 
-function changeGalleryPage(direction) {
-  const grid = byId("gallery-grid");
-  state.galleryPage += direction;
-  renderGallery();
-  const turnClass = direction > 0 ? "gallery-turn-forward" : "gallery-turn-back";
-  grid.classList.remove("gallery-turn-forward", "gallery-turn-back");
-  void grid.offsetWidth;
-  grid.classList.add(turnClass);
-  window.setTimeout(() => grid.classList.remove(turnClass), 680);
-}
-
 function openGalleryItem(item) {
   const dialog = byId("gallery-dialog");
   const image = byId("gallery-dialog-image");
@@ -1873,7 +1853,7 @@ function openGalleryItem(item) {
   const angleNote = byId("gallery-angle-note");
   const itemAngles = Array.isArray(item.angles) ? item.angles : [];
   if (!itemAngles.length) {
-    angleNote.textContent = "Las fotografías adicionales de este mismo trabajo están pendientes de identificar.";
+    angleNote.textContent = "";
   } else {
     angleNote.textContent = "Otras vistas de este trabajo.";
     itemAngles.forEach((angle, index) => {

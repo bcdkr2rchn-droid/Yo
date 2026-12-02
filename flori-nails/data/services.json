@@ -3,7 +3,7 @@
     {
       "id": "unas-esculturales",
       "name": "Uñas esculturales",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Extensión modelada a mano para dar largo y forma a tu medida, con un acabado fino y resistente.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -14,7 +14,7 @@
     {
       "id": "unas-acrilicas",
       "name": "Uñas acrílicas",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Extensiones de acrílico con estructura firme: ideales para largos, formas marcadas y diseños con relieve.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -25,7 +25,7 @@
     {
       "id": "gel-semipermanente",
       "name": "Gel semipermanente",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Color en gel sobre tu uña natural, con brillo intenso y secado inmediato.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -36,7 +36,7 @@
     {
       "id": "soft-gel",
       "name": "Soft Gel",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Tips de gel suave que se adaptan a tu uña para lograr largo de forma ligera y natural.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -47,7 +47,7 @@
     {
       "id": "gel-constructor",
       "name": "Gel constructor",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Refuerza tu uña natural y nivela la superficie para una base perfecta y duradera.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -58,7 +58,7 @@
     {
       "id": "unas-press-on",
       "name": "Uñas press-on",
-      "description": "Categoría secundaria en preparación. Catálogo, medidas y pedidos por confirmar.",
+      "description": "Sets hechos a mano y reutilizables, listos para ponértelos cuando los necesites.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -69,7 +69,7 @@
     {
       "id": "manicura",
       "name": "Manicura",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Limpieza, cutícula, forma y cuidado de la piel para unas manos impecables.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -80,7 +80,7 @@
     {
       "id": "pedicura",
       "name": "Pedicura",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Cuidado completo de pies y uñas, con esmaltado en el tono que elijas.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -91,7 +91,7 @@
     {
       "id": "nail-art",
       "name": "Nail art personalizado",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Diseño a mano alzada: francés, cromados, cat eye, relieves, perlas y gemas.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -102,7 +102,7 @@
     {
       "id": "relleno-mantenimiento",
       "name": "Relleno y mantenimiento",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Cubre el crecimiento y renueva tu diseño para que tus uñas luzcan siempre recién hechas.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -113,7 +113,7 @@
     {
       "id": "retirada",
       "name": "Retirada de material",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Retiro cuidadoso de acrílico o gel, protegiendo la salud de tu uña natural.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -124,7 +124,7 @@
     {
       "id": "reparacion",
       "name": "Reparación de uñas",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Arreglo de uñas rotas o despegadas para devolverles su forma.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,
@@ -135,7 +135,7 @@
     {
       "id": "eventos",
       "name": "Diseños para eventos especiales",
-      "description": "Categoría por confirmar con la marca. Detalles y disponibilidad se consultan con la profesional.",
+      "description": "Propuestas especiales para bodas, graduaciones, fiestas y sesiones de fotos.",
       "active": false,
       "inquiryEnabled": true,
       "price": null,

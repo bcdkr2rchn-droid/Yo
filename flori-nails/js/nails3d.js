@@ -150,7 +150,7 @@ export function nailGeometry(shape, length) {
 
 // ---------- Texturas pintadas ----------
 
-const PX = 256;
+const PX = 384;
 
 function outlinePath(ctx, shape, total, scaleY, inset = 0) {
   const steps = 90;
@@ -240,10 +240,10 @@ export function paintNail(design, seed = 1) {
   };
 
   if (design.finish === "glitter") {
-    for (let k = 0; k < 900; k += 1) {
+    for (let k = 0; k < 1800; k += 1) {
       const x = rand() * PX;
       const y = rand() * height;
-      const r = 0.6 + rand() * 1.7;
+      const r = 0.9 + rand() * 2.4;
       c.fillStyle = rand() > 0.55 ? "#fff6df" : rand() > 0.5 ? GOLD : shadeHex(base, 1.5);
       c.globalAlpha = 0.55 + rand() * 0.45;
       c.fillRect(x, y, r, r);
@@ -361,7 +361,7 @@ export function paintNail(design, seed = 1) {
 
   const map = new THREE.CanvasTexture(color);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
+  map.anisotropy = 12;
   map.flipY = false;
   const ormMap = new THREE.CanvasTexture(orm);
   ormMap.flipY = false;
@@ -510,7 +510,7 @@ export function nailOrnaments(design, total) {
     group.add(mesh);
   };
   if (decorations.includes("perlas")) {
-    [[0, 0.3, 0.095], [-0.12, 0.43, 0.058], [0.12, 0.43, 0.058]].forEach(([x, y, r]) => {
+    [[-0.2, 0.2, 0.034], [-0.105, 0.17, 0.045], [0, 0.16, 0.056], [0.105, 0.17, 0.045], [0.2, 0.2, 0.034]].forEach(([x, y, r]) => {
       const pearl = new THREE.Mesh(pearlGeometry, materials.pearl);
       pearl.scale.setScalar(r);
       pearl.castShadow = true;
@@ -522,12 +522,12 @@ export function nailOrnaments(design, total) {
     gem.scale.set(0.1, 0.1, 0.1);
     gem.rotation.x = Math.PI / 2;
     gem.castShadow = true;
-    place(gem, 0, 0.22, 0.03);
+    place(gem, 0, 0.2, 0.03);
     [-1, 1].forEach((side) => {
       const small = new THREE.Mesh(gemGeometry, materials.gem);
-      small.scale.setScalar(0.045);
+      small.scale.setScalar(0.05);
       small.rotation.x = Math.PI / 2;
-      place(small, side * 0.11, 0.3, 0.015);
+      place(small, side * 0.14, 0.215, 0.015);
     });
   }
   if (decorations.includes("relieve")) {
@@ -602,4 +602,43 @@ export function getSparkleTexture() {
   sparkleTexture = new THREE.CanvasTexture(canvas);
   sparkleTexture.colorSpace = THREE.SRGBColorSpace;
   return sparkleTexture;
+}
+
+// Estudio fotográfico: fondo cálido y paneles de luz que dibujan reflejos
+// largos y limpios sobre el gel, como en una foto de producto.
+export function createStudioEnvironment(renderer) {
+  const scene = new THREE.Scene();
+  const dome = new THREE.SphereGeometry(30, 48, 24);
+  const colors = [];
+  const top = new THREE.Color("#8a7d70");
+  const bottom = new THREE.Color("#3b332c");
+  const position = dome.getAttribute("position");
+  for (let i = 0; i < position.count; i += 1) {
+    const t = THREE.MathUtils.clamp((position.getY(i) / 30 + 1) / 2, 0, 1);
+    const c = bottom.clone().lerp(top, Math.pow(t, 1.6));
+    colors.push(c.r, c.g, c.b);
+  }
+  dome.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  scene.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const panel = (w, h, color, intensity, position, lookAt) => {
+    const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+    mesh.position.set(...position);
+    mesh.lookAt(...lookAt);
+    scene.add(mesh);
+  };
+  panel(14, 9, "#fff6ec", 3.2, [0, 13, 3], [0, 0, 0]);
+  panel(2.2, 14, "#ffffff", 5, [-11, 3, 5], [0, 2, 0]);
+  panel(2.2, 14, "#fff3e2", 4, [11, 3, 4], [0, 2, 0]);
+  panel(20, 9, "#fff8ee", 2.1, [0, 2, 15], [0, 1.5, 0]);
+  panel(16, 2, "#ffffff", 2.6, [0, -3, 9], [0, 1, 0]);
+  panel(8, 4, "#ffd7a1", 2.6, [3, 5, -12], [0, 2, 0]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const texture = pmrem.fromScene(scene, 0.025).texture;
+  pmrem.dispose();
+  scene.traverse((child) => {
+    child.geometry?.dispose();
+    child.material?.dispose();
+  });
+  return texture;
 }
