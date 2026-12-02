@@ -1,48 +1,52 @@
-# Casa Núcleo · el recorrido por la casa
+# Casa Núcleo · la casa navegable
 
-Sitio de una sola página para casanucleo.com. El contenido es el del sitio actual; la forma es un lugar:
-fotografías reales de la casa por las que se camina deslizando. En cada parada flota un objeto real y
-aparece su explicación, unida al objeto por un hilo de oro. En la entrada y en el cierre flota el CN de cristal.
+Sitio de una sola página para casanucleo.com. La casa no es el fondo de la página: es la interfaz.
 
-## El recorrido
+## En ordenador (pantalla de 1024 px o más, con ratón o trackpad) — `casa.js`
 
-| Parada | Foto | Lo que flota |
-| --- | --- | --- |
-| Entrada | corredor | CN de cristal |
-| ¿Te está pasando? · Dos cosas | vidrio (panel esmerilado, arco) | — |
-| 01 Diagnóstico | pedestal | farol |
-| 02 Plan de mejoras | pedestal (reflejada) | libros |
-| 03 Marca | materiales | escultura de vidrio |
-| 04 Página web | escritorio | lámpara |
-| 05 Google y mapas | pedestal (reflejada) | olivo |
-| 06 Redes y anuncios | pedestal | jarrón |
-| Cómo trabajamos · pasos 1 a 3 | estudio (ventana, muestras, libro de marca) | — |
-| Pasos 4 y 5 · Paquetes · Bitácora | escritorio (pantallas, ventana, celular) | — |
-| Documentos · Medimos | materiales (reflejada) | — |
-| Nosotros · Preguntas · Guía | corredor | — |
-| Contacto | corredor, frente al arco del jardín | CN de cristal |
+Un solo canvas WebGL y un único espacio 3D continuo que se recorre con la rueda, el trackpad o el teclado.
+Primera escena construida: **entrada → galería de arcos → Diagnóstico**.
 
-- Dentro de una foto, la cámara se acerca y recorre sus rincones; de una foto a otra se avanza con un fundido
-  y un leve desenfoque, como al caminar.
-- En el celular la foto llena la pantalla y se acomoda arriba de la tarjeta; en computadora la tarjeta va a la
-  izquierda y la foto a su derecha, con la misma foto desenfocada alrededor.
-- Rueda, flechas, deslizar o la barra de abajo para avanzar. «Ver todo en texto» muestra el contenido en una columna.
+- **Plano posterior.** Cada arco del muro abre a una fotografía de la casa reconstruida en profundidad:
+  Depth Anything V2 estimó la profundidad de cada foto, se separó lo cercano (hojas, plantas) de la arquitectura y
+  LaMa rellenó lo que quedaba detrás. Cada capa es una malla desplazada por su mapa de profundidad y proyectada desde
+  la cámara original de la foto: al moverse la cámara, lo cercano se desplaza más que lo lejano. Cada arco es un
+  portal (stencil): su foto solo se ve por él; las paredes del vano siguen los rayos de esa cámara.
+- **Plano intermedio.** El muro de arcos con su espesor real, travertino pulido que refleja (espejo plano
+  desenfocado), sol cálido con sombras de hojas reales que se mecen, una columna que barre la imagen al pasar
+  (transición por oclusión), los objetos decorativos en el piso y el objeto del servicio.
+- **Primer plano.** Hojas recortadas de las mismas fotos, muy cerca de la cámara y desenfocadas.
+- **CN de cristal** (`vidrio.js`) suspendido frente al corredor: refracta la escena y refleja el propio corredor.
+- **Cámara** en curvas 3D (Catmull-Rom) atadas al desplazamiento con GSAP ScrollTrigger (un solo timeline mueve la
+  cámara y los textos), profundidad de campo que enfoca lo importante y respuesta discreta al cursor.
+- **Interfaz** sin tarjetas grandes: titular con máscaras por línea, botón «Entrar» con imán, cursor propio, línea de
+  avance por la casa, etiqueta al pasar sobre el objeto, panel de cristal al elegirlo (la cámara se acerca y vuelve
+  al cerrar) y vista detallada con el contenido completo (incluido el formulario de contacto).
+- **Sin desfase canvas–interfaz** (el problema que estudia WebGL-Scroll-Sync de Lusion): el canvas es fijo y todo lo
+  que se pega al 3D se coloca en el mismo tick de GSAP que dibuja la escena.
+
+El objeto del Diagnóstico es por ahora un **modelo 3D provisional** de lupa (cristal que amplía lo que hay detrás,
+metal champán y mango de travertino): las imágenes PNG de los seis servicios todavía no están en el proyecto.
+
+## En el celular — `escenas.js`
+
+El recorrido fotográfico anterior (las seis fotos con los objetos flotando y la explicación abajo), hasta adaptar la
+casa al formato vertical.
 
 ## Archivos
 
-- `index.html` — página, estilos e interfaz (precarga, menú, tarjetas con su hilo, avance, guía y formulario).
-- `escenas.js` — el recorrido: las paradas (foto, encuadre, objeto), la foto en WebGL, los objetos y el CN.
-- `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`).
-- `nucleo.js` — puente que entrega `THREE` (three r160, `assets/lib/three.module.min.js`).
-- `assets/escenas/` — las seis fotos de la casa (WebP, 941×1672).
-- `assets/objetos/` — los seis objetos sin fondo (WebP con transparencia).
-- `assets/fuentes/`, `assets/img/` — fuentes y favicon.
-- `referencia.mp4` — el video de referencia del CN de cristal (no hace falta en el sitio publicado).
+- `index.html` — página, estilos e interfaz de ambos modos; todo el contenido comercial vive aquí (tarjetas,
+  formulario de Netlify, guía, preguntas) y se lee completo en «Toda la información».
+- `casa.js` — la casa navegable (ordenador). `escenas.js` — el recorrido fotográfico (celular).
+- `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`). `nucleo.js` — puente de `THREE`.
+- `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
+  y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP.
+- `assets/lib/` — three r160 (módulo) y GSAP 3.13 (ScrollTrigger, ScrollToPlugin).
+- `herramientas/` — `profundidad.py` y `capas.py`, para separar nuevas fotos en capas (necesitan los modelos ONNX
+  `onnx-community/depth-anything-v2-base` y `Carve/LaMa-ONNX`, que no se guardan en el repositorio).
 
-Para cambiar una parada (foto, punto que se mira, acercamiento u objeto) basta editar `PARADAS` en `escenas.js`.
-Las coordenadas van de 0 a 1 sobre la foto.
-
-Sin WebGL el sitio se lee completo en texto. Con «reducir movimiento» la foto no respira ni se desenfoca al pasar.
+Sin WebGL 2 el sitio pasa al recorrido de fotos o, si tampoco se puede, al texto completo. Con «reducir movimiento»
+no hay flotación, ni balanceo de hojas, ni suavizado del desplazamiento.
 
 ## Publicar en Netlify
 

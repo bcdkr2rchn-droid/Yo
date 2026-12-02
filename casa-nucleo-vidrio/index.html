@@ -235,6 +235,111 @@ html.lectura .lectura-cabeza{display:block;padding:4px 4px 10px}
   html.lectura .tarjeta{left:auto;right:auto;bottom:auto}
 }
 @media(max-width:600px){.hablemos{display:none}}
+
+/* ===== la casa navegable (ordenador) ===== */
+.casa-ui,.recorrido-alto{display:none}
+html.casa,html.casa body{overflow:auto;height:auto;overscroll-behavior:none}
+html.casa body{background:#3a2a20;cursor:none}
+html.casa .recorrido-alto{display:block;height:520vh}
+html.casa .casa-ui{display:block}
+html.casa .avance,html.casa .pista,html.casa #hilo,html.casa .velo,html.casa #objetos{display:none}
+html.casa #tarjetas{visibility:hidden;pointer-events:none}
+html.casa.enfoque,html.casa.enfoque body{overflow:hidden}
+html.casa a,html.casa button,html.casa summary,html.casa label,html.casa input,html.casa select,html.casa textarea{cursor:none}
+html.casa .hoja input,html.casa .hoja select,html.casa .hoja textarea{cursor:text}
+.casa-ui{position:fixed;inset:0;z-index:20;pointer-events:none;color:var(--papel)}
+.casa-ui>*{pointer-events:none}
+.linea{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.linea>span,.linea>em>span{display:inline-block;will-change:transform}
+/* portada: el titular es parte de la escena */
+.portada{position:absolute;left:clamp(40px,5.2vw,120px);bottom:clamp(56px,10vh,140px);max-width:min(1100px,62vw)}
+.portada-ceja{display:flex;gap:18px;align-items:center;font:500 12px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(251,248,242,.86);margin-bottom:clamp(14px,2.2vh,26px)}
+.portada-ceja span+span::before{content:"";display:inline-block;width:34px;height:1px;background:var(--oro-claro);vertical-align:middle;margin-right:18px}
+.titular{font:300 clamp(78px,8.4vw,188px)/.88 var(--serif);letter-spacing:-.025em;color:var(--papel);text-shadow:0 2px 40px rgba(40,20,10,.28)}
+.titular em{font-style:italic;font-weight:300;color:#E9DCC0;padding-left:.32em}
+.portada-sub{margin-top:clamp(16px,2.6vh,30px);font:400 clamp(15px,1.05vw,19px)/1.5 var(--sans);color:rgba(251,248,242,.9);max-width:34em}
+.entrar{pointer-events:auto;position:absolute;right:clamp(-180px,-12vw,-120px);bottom:6px;display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;color:var(--papel);font:500 13px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
+.entrar-aro{position:relative;width:62px;height:62px;border-radius:50%;border:1px solid rgba(233,220,192,.7);display:grid;place-items:center;transition:background .5s var(--curva),border-color .5s,transform .6s var(--curva)}
+.entrar-aro::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--papel);transition:transform .5s var(--curva)}
+.entrar:hover .entrar-aro,.entrar:focus-visible .entrar-aro{background:rgba(251,248,242,.14);border-color:var(--papel)}
+.entrar:hover .entrar-aro::after{transform:scale(1.8)}
+.desliza{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:500 11px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:rgba(251,248,242,.75);display:flex;flex-direction:column;align-items:center;gap:10px}
+.desliza::after{content:"";width:1px;height:36px;background:linear-gradient(rgba(251,248,242,.8),rgba(251,248,242,0));transform-origin:top;animation:baja 2.2s var(--curva-io) infinite}
+@keyframes baja{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+/* rótulos editoriales de cada espacio */
+.rotulo{position:absolute;left:clamp(40px,5.2vw,120px)}
+.rotulo-galeria{bottom:clamp(60px,12vh,150px)}
+.rotulo-servicio{top:50%;transform:translateY(-50%)}
+.ceja-c{font:500 12px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(251,248,242,.8);display:flex;align-items:center;gap:14px}
+.ceja-c::before{content:"";width:30px;height:1px;background:var(--oro-claro)}
+.titular-m{margin-top:14px;font:300 clamp(54px,5vw,104px)/.92 var(--serif);letter-spacing:-.02em;color:var(--papel);text-shadow:0 2px 30px rgba(40,20,10,.3)}
+.titular-m em,.titular-g em{font-style:italic;color:#E9DCC0}
+.titular-g{margin-top:12px;font:300 clamp(70px,7vw,150px)/.9 var(--serif);letter-spacing:-.025em;color:var(--papel);text-shadow:0 2px 30px rgba(40,20,10,.3)}
+.lema-c{margin-top:14px;font:italic 400 clamp(20px,1.6vw,28px)/1.25 var(--serif);color:rgba(251,248,242,.92)}
+.pista-c{margin-top:26px;display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:rgba(251,248,242,.8)}
+.pista-c::before{content:"";width:10px;height:10px;border-radius:50%;border:1px solid var(--oro-claro);box-shadow:0 0 0 6px rgba(217,183,126,.16);animation:late 2.2s ease-out infinite}
+/* el objeto: zona que se puede elegir (también con teclado) y su etiqueta */
+.objeto-boton{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;border:0;background:none;padding:0;opacity:0;pointer-events:none}
+.objeto-boton.activo{pointer-events:auto}
+.objeto-boton:focus-visible{opacity:1;outline:1px solid var(--oro-claro);outline-offset:6px}
+.etiqueta-c{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:11px 18px 11px 13px;border-radius:999px;font:500 13px/1 var(--sans);letter-spacing:.06em;color:var(--papel);white-space:nowrap;opacity:0;transform:translate3d(0,0,0);text-shadow:0 1px 8px rgba(30,12,6,.4);
+  background:linear-gradient(135deg,rgba(60,32,18,.42),rgba(60,32,18,.22));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 12px 30px -16px rgba(30,12,6,.6);transition:opacity .4s var(--curva)}
+.etiqueta-c i{width:6px;height:6px;border-radius:50%;background:var(--oro-claro);box-shadow:0 0 0 4px rgba(217,183,126,.22)}
+.etiqueta-c b{font:italic 400 18px/1 var(--serif);letter-spacing:0;color:#E9DCC0}
+/* cristal líquido: panel del servicio */
+.vidrio-panel{position:absolute;left:clamp(40px,5.2vw,120px);top:50%;width:min(440px,34vw);padding:30px 32px 28px;border-radius:28px;color:var(--papel);pointer-events:auto;
+  background:linear-gradient(160deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.12) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5) brightness(.92);backdrop-filter:blur(22px) saturate(1.5) brightness(.92);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.16),0 40px 80px -40px rgba(30,10,4,.7);
+  opacity:0;visibility:hidden;transform:translate3d(-24px,-50%,0);transition:opacity .6s var(--curva),transform .9s var(--curva),visibility 0s .9s}
+.vidrio-panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 20% -10%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);mix-blend-mode:screen}
+.vidrio-panel.abierto{opacity:1;visibility:visible;transform:translate3d(0,-50%,0);transition-delay:.35s,.35s,0s}
+.vidrio-panel h3{margin-top:12px;font:300 40px/1.02 var(--serif);letter-spacing:-.01em}
+.vidrio-panel h3 em{font-style:italic;color:#E9DCC0}
+.vidrio-panel p{margin-top:12px;font-size:15px;line-height:1.55;color:rgba(251,248,242,.92)}
+.vidrio-panel ul{margin-top:14px;display:grid;gap:8px;font-size:14px;color:rgba(251,248,242,.9)}
+.vidrio-panel li{display:flex;gap:10px}
+.vidrio-panel li::before{content:"";flex:none;width:5px;height:5px;margin-top:8px;border-radius:50%;background:var(--oro-claro)}
+.acciones-c{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.boton-c{position:relative;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;border:0;font:500 14px/1 var(--sans);letter-spacing:.02em;color:var(--hondo);background:var(--papel);transition:transform .5s var(--curva),background .4s}
+.boton-c.claro{background:rgba(255,255,255,.1);color:var(--papel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.boton-c:hover{background:#fff}.boton-c.claro:hover{background:rgba(255,255,255,.2)}
+.cerrar-c{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--papel);font:300 22px/1 var(--sans);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);pointer-events:auto}
+.cerrar-c:hover{background:rgba(255,255,255,.24)}
+/* vista detallada: hoja de cristal a la derecha con el contenido completo */
+.hoja{position:fixed;top:12px;right:12px;bottom:12px;width:min(600px,44vw);z-index:70;border-radius:28px;overflow:auto;overscroll-behavior:contain;pointer-events:auto;color:var(--hondo);
+  background:linear-gradient(160deg,rgba(255,253,249,.9),rgba(251,248,242,.82));-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 40px 100px -40px rgba(30,10,4,.8);transform:translateX(105%);transition:transform .9s var(--curva);visibility:hidden}
+.hoja.abierta{transform:none;visibility:visible}
+.hoja .cerrar-c{position:sticky;z-index:3;display:block;margin:16px 16px -56px auto;top:16px;background:rgba(243,239,230,.9);color:var(--vino);box-shadow:inset 0 0 0 1px rgba(102,2,60,.15)}
+.hoja .tarjeta{position:static!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;width:auto!important;max-height:none!important;overflow:visible!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:34px 40px 40px!important}
+.hoja .tarjeta.grande .grande-t{font-size:clamp(54px,4.6vw,80px)}
+/* línea de avance por la casa */
+.progreso{position:absolute;left:clamp(40px,5.2vw,120px);right:clamp(40px,5.2vw,120px);bottom:24px;height:30px;display:flex;align-items:center;gap:26px;pointer-events:auto;opacity:0}
+.progreso-linea{position:relative;flex:1;height:1px;background:rgba(251,248,242,.28)}
+.progreso-linea i{position:absolute;left:0;top:0;height:1px;width:100%;background:var(--papel);transform-origin:0 50%;transform:scaleX(var(--u,0))}
+.progreso-paradas{position:absolute;inset:0}
+.progreso-paradas button{position:absolute;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border:0;background:none;padding:0}
+.progreso-paradas button::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(251,248,242,.45);transition:transform .4s var(--curva),background .4s}
+.progreso-paradas button.hecho::before{background:var(--papel)}
+.progreso-paradas button:hover::before,.progreso-paradas button:focus-visible::before{transform:scale(1.7)}
+.progreso-paradas button span{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--papel);opacity:.0;transition:opacity .3s}
+.progreso-paradas button:hover span,.progreso-paradas button.aqui span,.progreso-paradas button:focus-visible span{opacity:.9}
+.progreso-todo{flex:none;background:none;border:0;padding:4px 0;color:var(--papel);font:500 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid rgba(233,220,192,.6)}
+/* cursor propio */
+.cursor{position:fixed;left:0;top:0;z-index:300;pointer-events:none;mix-blend-mode:normal}
+.cursor i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--papel);box-shadow:0 0 0 1px rgba(53,6,16,.25)}
+.cursor b{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(251,248,242,.6);transition:transform .5s var(--curva),background .4s,border-color .4s}
+.cursor span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--hondo);opacity:0;transition:opacity .3s}
+.cursor.sobre b{transform:scale(2.1);background:rgba(251,248,242,.9);border-color:transparent}
+.cursor.sobre span{opacity:1}
+.cursor.boton b{transform:scale(1.5)}
+html:not(.casa) .cursor{display:none}
+html.casa.lectura .casa-ui,html.casa.lectura .recorrido-alto,html.casa.lectura #gl{display:none}
+html.casa.lectura body{cursor:auto}
+html.casa.lectura a,html.casa.lectura button{cursor:pointer}
+html.casa.lectura #tarjetas{visibility:visible;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.desliza::after,.pista-c::before{animation:none}.vidrio-panel,.hoja{transition-duration:.01s}}
 @media(prefers-reduced-motion:reduce){.precarga{transition-duration:.01s}#hilo circle.halo,.pista i::after{animation:none}.tarjeta{transition:none}}
 </style>
 </head>
@@ -477,6 +582,43 @@ html.lectura .lectura-cabeza{display:block;padding:4px 4px 10px}
   </article>
 </main>
 
+<!-- la casa navegable (ordenador): el lugar es la interfaz -->
+<div class="recorrido-alto" id="recorrido" aria-hidden="true"></div>
+<div class="casa-ui" id="casa-ui">
+  <section class="portada" id="portada" aria-labelledby="portada-t">
+    <p class="portada-ceja"><span>Casa Núcleo®</span><span>Estudio de marca, web y marketing</span></p>
+    <h1 class="titular" id="portada-t"><span class="linea"><span>Que te vean</span></span><span class="linea"><em><span>y te elijan</span></em></span></h1>
+    <p class="portada-sub"><span class="linea"><span>Creamos tu marca, tu página web y tu publicidad.</span></span><span class="linea"><span>Y te mostramos por qué se te van los clientes.</span></span></p>
+    <button class="entrar magnetico" id="entrar" type="button"><span class="entrar-aro" aria-hidden="true"></span><span>Entrar</span></button>
+  </section>
+  <p class="desliza" id="desliza" aria-hidden="true">Desliza para entrar</p>
+  <section class="rotulo rotulo-galeria" id="rotulo-galeria" aria-hidden="true">
+    <p class="ceja-c">La casa</p>
+    <h2 class="titular-m"><span class="linea"><span>Seis espacios,</span></span><span class="linea"><em><span>seis capacidades</span></em></span></h2>
+  </section>
+  <section class="rotulo rotulo-servicio" id="rotulo-diag" aria-labelledby="rd-t">
+    <p class="ceja-c"><span class="linea"><span>01 · Cliente Invisible</span></span></p>
+    <h2 class="titular-g" id="rd-t"><span class="linea"><span>Diagnóstico</span></span></h2>
+    <p class="lema-c"><span class="linea"><span>Descubre por qué se te van los clientes</span></span></p>
+    <p class="pista-c"><span class="linea"><span>Acércate a la lupa</span></span></p>
+  </section>
+  <button class="objeto-boton" id="objeto-diag" type="button" aria-label="Diagnóstico empresarial: ver de cerca" tabindex="-1"></button>
+  <div class="etiqueta-c" id="etiqueta" aria-hidden="true"><i></i><span>01</span><b>Diagnóstico empresarial</b></div>
+  <aside class="vidrio-panel" id="panel-diag" aria-labelledby="pd-t" aria-hidden="true">
+    <button class="cerrar-c" type="button" data-cerrar aria-label="Cerrar y volver al recorrido">×</button>
+    <p class="ceja-c">01 · Diagnóstico empresarial</p>
+    <h3 id="pd-t">Descubre por qué <em>se te van los clientes</em></h3>
+    <p>Llegamos a tu negocio como cualquier cliente y te entregamos por escrito dónde avanza la venta y dónde se enfría.</p>
+    <ul><li>Escribimos y cotizamos por los canales que usa tu cliente</li><li>Cronometramos cuánto tardan en contestar</li><li>Te lo contamos en privado: llega como hallazgo, nunca como regaño</li></ul>
+    <div class="acciones-c"><button class="boton-c magnetico" type="button" data-hoja="contacto" data-paquete="Paquete 1 · Cliente Invisible">Solicitar diagnóstico</button><button class="boton-c claro magnetico" type="button" data-hoja="diagnostico">Ver más</button></div>
+  </aside>
+  <nav class="progreso" id="progreso" aria-label="Recorrido por la casa">
+    <div class="progreso-linea"><i id="progreso-lleno"></i><div class="progreso-paradas" id="progreso-paradas"></div></div>
+    <button class="progreso-todo" type="button" id="ver-todo">Toda la información</button>
+  </nav>
+</div>
+<aside class="hoja" id="hoja" aria-label="Vista detallada" aria-hidden="true"><button class="cerrar-c" type="button" data-cerrar-hoja aria-label="Cerrar la vista detallada">×</button><div id="hoja-cuerpo"></div></aside>
+<div class="cursor" id="cursor" aria-hidden="true"><b></b><i></i><span>Ver</span></div>
 <nav class="avance" id="avance" aria-label="Paradas del recorrido"><i class="lleno" aria-hidden="true"></i></nav>
 <p class="pista" id="pista" aria-hidden="true"><i></i><span id="pista-t">Gira la rueda o usa las flechas para caminar</span></p>
 
@@ -488,6 +630,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const movil = matchMedia('(max-width:820px), (pointer:coarse)').matches;
 const html = document.documentElement;
 $('#anio').textContent = new Date().getFullYear();
+// en ordenador (pantalla ancha y ratón o trackpad) la casa navegable; en el celular, el recorrido de fotos
+const esCasa = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches && !new URLSearchParams(location.search).has('movil');
+if (esCasa) html.classList.add('casa');
+let C = null, servicioAbierto = false;
 
 // precarga: el contador sigue a la carga real del lugar
 const pre = $('#precarga'), preN = $('#precarga-n');
@@ -519,6 +665,7 @@ let L = null;
 const lectura = (si) => {
   html.classList.toggle('lectura', si);
   if (L) L.pausa(si);
+  if (C) { C.pausa(si); if (si) { cerrarHoja(true); cerrarServicio(true); } else { scrollTo(0, 0); window.ScrollTrigger && window.ScrollTrigger.refresh(); } }
   $$('.tarjeta').forEach((t) => { t.style.transform = ''; });
   if (si) { abre(false); scrollTo(0, 0); }
 };
@@ -532,6 +679,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-paquete]'); if (b) sel.value = b.dataset.paquete;
   const ir = e.target.closest('[data-ir]'); if (!ir) return;
   e.preventDefault(); abre(false);
+  if (C && !html.classList.contains('lectura')) { irEnCasa(ir.dataset.ir); return; }
   if (html.classList.contains('lectura') || !L) { const t = $(`.tarjeta[data-estacion="${ir.dataset.ir}"]`); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
   L.irA(ir.dataset.ir);
 });
@@ -629,8 +777,151 @@ const avance = $('#avance');
 const PARADAS = [['inicio', 'Entrada'], ['fugas', '¿Te está pasando?'], ['diagnostico', 'Servicios'], ['pasos', 'Cómo trabajamos'], ['paquetes', 'Paquetes'], ['muestra', 'La bitácora'], ['nosotros', 'Quiénes somos'], ['preguntas', 'Preguntas'], ['contacto', 'Conversemos']];
 let marcas = [];
 
+
+// ---------- la casa navegable (ordenador) ----------
+// vista detallada: la tarjeta completa (con su formulario y sus botones) se muda a una hoja de cristal y vuelve al cerrar
+const hoja = $('#hoja'), hojaCuerpo = $('#hoja-cuerpo'); let enHoja = null;
+function abrirHoja(id) {
+  const t = $(`.tarjeta[data-estacion="${id}"]`); if (!t) return;
+  cerrarHoja(true);
+  enHoja = { t, sig: t.nextSibling, padre: t.parentNode };
+  hojaCuerpo.appendChild(t); t.classList.add('visible');
+  hoja.classList.add('abierta'); hoja.setAttribute('aria-hidden', 'false'); hoja.scrollTop = 0;
+  html.classList.add('enfoque');
+  setTimeout(() => hoja.querySelector('[data-cerrar-hoja]').focus({ preventScroll: true }), 60);
+}
+function cerrarHoja(rapido) {
+  if (!enHoja) return;
+  const { t, sig, padre } = enHoja; enHoja = null;
+  hoja.classList.remove('abierta'); hoja.setAttribute('aria-hidden', 'true');
+  const devuelve = () => { if (t.parentNode === hojaCuerpo) { padre.insertBefore(t, sig); t.classList.remove('visible'); } };
+  if (rapido) devuelve(); else setTimeout(devuelve, 900);
+  if (!servicioAbierto) html.classList.remove('enfoque');
+}
+hoja.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar-hoja]')) cerrarHoja(); });
+let abrirServicio = () => {}, cerrarServicio = () => {}, irEnCasa = () => {};
+const cargaScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+
+async function arrancaModoCasa() {
+  const [{ arrancaCasa }] = await Promise.all([import('./casa.js'), cargaScript('assets/lib/gsap/gsap.min.js')]);
+  await cargaScript('assets/lib/gsap/ScrollTrigger.min.js'); await cargaScript('assets/lib/gsap/ScrollToPlugin.min.js');
+  const gsap = window.gsap, ST = window.ScrollTrigger; gsap.registerPlugin(ST, window.ScrollToPlugin);
+  if (new URLSearchParams(location.search).has('prueba')) gsap.ticker.lagSmoothing(0);   // capturas en un navegador sin GPU: el tiempo real manda
+  history.scrollRestoration = 'manual'; scrollTo(0, 0);
+  C = await arrancaCasa({ canvas: $('#gl'), reduce, progreso: (p) => sube(p * 0.95) });
+  if (!C) return false;
+  const E = C.estado, prog = { p: 0 };
+  const lineas = (sel) => $$(`${sel} .linea > span, ${sel} .linea > em > span`);
+  gsap.set([...lineas('#portada'), ...lineas('#rotulo-galeria'), ...lineas('#rotulo-diag')], { yPercent: 112 });
+  gsap.set(['.portada-ceja', '#entrar', '#desliza', '#progreso', '#rotulo-galeria .ceja-c'], { autoAlpha: 0 });
+
+  // el avance: un solo timeline atado al desplazamiento; la cámara y los textos se mueven juntos
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+    trigger: '#recorrido', start: 'top top', end: 'bottom bottom', scrub: reduce ? true : 1.2,
+    snap: reduce ? false : { snapTo: (v) => (v < 0.1 ? 0 : v > 0.9 ? 1 : v), duration: { min: 0.4, max: 1.4 }, delay: 0.25, ease: 'power2.inOut' },
+  } });
+  tl.to(prog, { p: 1, duration: 1 }, 0)
+    .fromTo(lineas('#portada'), { yPercent: 0, autoAlpha: 1 }, { yPercent: -125, autoAlpha: 0, stagger: 0.008, duration: 0.07, ease: 'power2.in', immediateRender: false }, 0.012)
+    .fromTo(['.portada-ceja', '#entrar', '#desliza'], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.04, immediateRender: false }, 0)
+    .fromTo(lineas('#rotulo-galeria'), { yPercent: 112, autoAlpha: 1 }, { yPercent: 0, autoAlpha: 1, stagger: 0.012, duration: 0.07, ease: 'power3.out', immediateRender: false }, 0.28)
+    .fromTo('#rotulo-galeria .ceja-c', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, immediateRender: false }, 0.28)
+    .to(lineas('#rotulo-galeria'), { yPercent: -125, autoAlpha: 0, stagger: 0.008, duration: 0.06, ease: 'power2.in' }, 0.5)
+    .to('#rotulo-galeria .ceja-c', { autoAlpha: 0, duration: 0.04 }, 0.52)
+    .fromTo(lineas('#rotulo-diag'), { yPercent: 112 }, { yPercent: 0, stagger: 0.014, duration: 0.08, ease: 'power3.out', immediateRender: false }, 0.86)
+    .addLabel('entrada', 0).addLabel('galeria', 0.42).addLabel('diagnostico', 1);
+  if (new URLSearchParams(location.search).has('prueba')) window.__casa = { tl, E, gsap };   // solo para las grabaciones de prueba
+  const aEtiqueta = (l, dur = 2.4) => gsap.to(window, { scrollTo: tl.scrollTrigger.labelToScroll(l), duration: reduce ? 0 : dur, ease: 'power2.inOut' });
+
+  // línea de avance por la casa
+  const PAR = [['entrada', 'Entrada', 0], ['galeria', 'Galería', 0.42], ['diagnostico', 'Diagnóstico', 1]];
+  const marcasC = PAR.map(([id, nombre, u]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.left = (u * 100) + '%'; b.setAttribute('aria-label', 'Ir a ' + nombre);
+    const sp = document.createElement('span'); sp.textContent = nombre; b.appendChild(sp); $('#progreso-paradas').appendChild(b);
+    b.addEventListener('click', () => { cerrarServicio(); aEtiqueta(id); });
+    return { b, u };
+  });
+  $('#ver-todo').addEventListener('click', () => lectura(true));
+  $('#entrar').addEventListener('click', () => aEtiqueta('diagnostico', 4.2));
+  irEnCasa = (id) => {
+    if (id === 'inicio') { cerrarServicio(); cerrarHoja(); aEtiqueta('entrada'); }
+    else if (id === 'diagnostico') { cerrarHoja(); aEtiqueta('diagnostico'); }
+    else abrirHoja(id);
+  };
+
+  // el objeto del servicio: se acerca, gana protagonismo y aparece su explicación
+  const panelD = $('#panel-diag'), rotD = $('#rotulo-diag');
+  abrirServicio = () => {
+    if (servicioAbierto) return; servicioAbierto = true; html.classList.add('enfoque');
+    gsap.to(E, { foco: 1, duration: reduce ? 0.01 : 1.9, ease: 'power3.inOut' });
+    gsap.to(rotD, { autoAlpha: 0, duration: 0.35 });
+    panelD.classList.add('abierto'); panelD.setAttribute('aria-hidden', 'false');
+    setTimeout(() => panelD.querySelector('[data-cerrar]').focus({ preventScroll: true }), 950);
+  };
+  cerrarServicio = (rapido) => {
+    if (!servicioAbierto) return; servicioAbierto = false;
+    gsap.to(E, { foco: 0, duration: reduce || rapido ? 0.01 : 1.6, ease: 'power3.inOut' });
+    gsap.to(rotD, { autoAlpha: 1, duration: 0.6, delay: rapido ? 0 : 0.9 });
+    panelD.classList.remove('abierto'); panelD.setAttribute('aria-hidden', 'true');
+    if (!enHoja) html.classList.remove('enfoque');
+  };
+  panelD.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cerrar]')) cerrarServicio();
+    const h = e.target.closest('[data-hoja]'); if (h) abrirHoja(h.dataset.hoja);
+  });
+  const botonObj = $('#objeto-diag'); botonObj.addEventListener('click', () => abrirServicio());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (enHoja) cerrarHoja(); else cerrarServicio(); } });
+  addEventListener('wheel', () => { if (servicioAbierto && !enHoja) cerrarServicio(); }, { passive: true });
+
+  // cursor propio, imán suave en los botones y la mano que mueve la mirada
+  const cur = $('#cursor'), m = { x: innerWidth / 2, y: innerHeight / 2 }, cs = { x: m.x, y: m.y };
+  addEventListener('pointermove', (e) => { m.x = e.clientX; m.y = e.clientY; E.mx = e.clientX / innerWidth * 2 - 1; E.my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  document.addEventListener('pointerover', (e) => cur.classList.toggle('boton', !!e.target.closest('button,a,summary,label')));
+  $$('.magnetico').forEach((b) => {
+    b.addEventListener('pointermove', (e) => { if (reduce) return; const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.5, ease: 'power3.out' }); });
+    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }));
+  });
+  document.addEventListener('click', (e) => { if (E.sobre > 0.5 && !servicioAbierto && !e.target.closest('button,a,.hoja,.vidrio-panel,.panel')) abrirServicio(); });
+
+  // cada cuadro, en el mismo tick: la cámara, el 3D y todo lo que se pega a él (sin desfase entre canvas e interfaz)
+  const etq = $('#etiqueta'), lleno = $('#progreso-lleno');
+  let listo = 0;
+  gsap.ticker.add((time, dms) => {
+    E.p = prog.p;
+    const info = C.cuadro(time, Math.min(0.05, dms / 1000));
+    if (!info) return;
+    if (++listo === 3) sube(1);
+    lleno.style.setProperty('--u', prog.p.toFixed(4));
+    marcasC.forEach((k) => { k.b.classList.toggle('hecho', prog.p >= k.u - 0.01); k.b.classList.toggle('aqui', Math.abs(prog.p - k.u) < 0.06); });
+    const L2 = info.lupa, dx = m.x - L2.x, dy = m.y - L2.y;
+    const sobre = L2.visible && !servicioAbierto && !enHoja && dx * dx + dy * dy < L2.r * L2.r;
+    E.sobre = sobre ? 1 : 0;
+    cur.classList.toggle('sobre', sobre);
+    cs.x += (m.x - cs.x) * (reduce ? 1 : 0.35); cs.y += (m.y - cs.y) * (reduce ? 1 : 0.35);
+    cur.style.transform = `translate3d(${cs.x.toFixed(1)}px,${cs.y.toFixed(1)}px,0)`;
+    etq.style.opacity = sobre ? 1 : 0;
+    etq.style.transform = `translate3d(${(L2.x + L2.r * 0.75).toFixed(1)}px,${(L2.y - L2.r * 0.95).toFixed(1)}px,0)`;
+    botonObj.classList.toggle('activo', L2.visible && !servicioAbierto);
+    botonObj.tabIndex = L2.visible && !servicioAbierto ? 0 : -1;
+    botonObj.style.transform = `translate3d(${(L2.x - L2.r).toFixed(1)}px,${(L2.y - L2.r).toFixed(1)}px,0)`;
+    botonObj.style.width = botonObj.style.height = (L2.r * 2).toFixed(1) + 'px';
+  });
+
+  // entrada: la escena aparece desde el crema y el titular sube línea por línea
+  await new Promise((ok) => { const mira = () => (pre.classList.contains('fuera') ? ok() : requestAnimationFrame(mira)); mira(); });
+  const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  intro.to(E, { vela: 0, duration: reduce ? 0.01 : 2.2, ease: 'power2.inOut' }, 0)
+    .to('.portada-ceja', { autoAlpha: 1, duration: 0.8 }, 0.7)
+    .to(lineas('#portada'), { yPercent: 0, duration: reduce ? 0.01 : 1.3, stagger: 0.12 }, 0.8)
+    .to(['#entrar', '#desliza', '#progreso'], { autoAlpha: 1, duration: 0.9, stagger: 0.1 }, 1.6);
+  return true;
+}
+
 // ---------- arrancar el lugar ----------
 (async () => {
+  if (esCasa) {
+    try { if (await arrancaModoCasa()) return; } catch (e) { console.error(e); }
+    html.classList.remove('casa'); C = null;   // sin WebGL 2: el recorrido de fotos o el texto
+  }
   try {
     L = await arrancaEscenas({ canvas: $('#gl'), capa: $('#objetos'), movil, reduce, alCuadro, alListo: () => sube(1), progreso: (p) => sube(p * 0.95) });
   } catch (e) { console.error(e); L = null; }
