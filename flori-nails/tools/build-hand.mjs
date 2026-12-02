@@ -27,14 +27,14 @@ function chain(base, spreadDeg, lengths, radii, curls) {
 
 const FINGERS = [
   {
-    points: [v3(-2.75, -2.7, 0.35), v3(-4.55, -0.6, 0.95), v3(-5.7, 1.35, 1.3), v3(-6.4, 3.05, 1.42)],
-    radii: [1.08, 0.86, 0.76, 0.64],
+    points: [v3(-2.7, -2.6, 0.35), v3(-4.3, -0.75, 0.95), v3(-5.3, 0.9, 1.3), v3(-5.95, 2.35, 1.45)],
+    radii: [1.12, 0.9, 0.8, 0.7],
     dorsal: v3(-0.6, 0.06, 0.8)
   },
-  chain(v3(-2.35, 3.05, 0.08), -7, [4.55, 2.8, 2.15], [0.8, 0.72, 0.64, 0.56], [3, 6, 4]),
-  chain(v3(-0.66, 3.4, 0.08), -1.5, [4.95, 3.05, 2.3], [0.82, 0.74, 0.65, 0.57], [2, 5, 4]),
-  chain(v3(1.02, 3.2, 0.06), 5, [4.65, 2.9, 2.2], [0.78, 0.7, 0.62, 0.55], [3, 6, 5]),
-  chain(v3(2.62, 2.6, 0.04), 12.5, [3.65, 2.3, 1.95], [0.68, 0.6, 0.54, 0.48], [4, 7, 6])
+  chain(v3(-2.35, 3.05, 0.08), -6, [3.55, 2.2, 1.75], [0.84, 0.77, 0.7, 0.64], [7, 11, 7]),
+  chain(v3(-0.66, 3.4, 0.08), -1, [3.9, 2.4, 1.85], [0.86, 0.79, 0.72, 0.65], [6, 10, 7]),
+  chain(v3(1.02, 3.2, 0.06), 4.5, [3.65, 2.3, 1.8], [0.82, 0.75, 0.68, 0.62], [7, 11, 8]),
+  chain(v3(2.62, 2.6, 0.04), 11, [2.9, 1.8, 1.55], [0.72, 0.66, 0.6, 0.55], [8, 12, 9])
 ];
 
 function sdRoundCone(px, py, pz, a, b, r1, r2) {
@@ -68,7 +68,7 @@ function smin(a, b, k) {
 }
 
 const WRIST_CUT = -9;
-const FINGER_FLATTEN = 1.14;
+const FINGER_FLATTEN = 1.1;
 
 function handDistance(x, y, z) {
   // Palma fina, algo más estrecha hacia la muñeca y suavemente abombada.
@@ -235,13 +235,75 @@ const frames = FINGERS.map((finger) => {
   };
 });
 
+// ---------- Piel: UV plana y variación de tono por vértice ----------
+// Yemas y nudillos más rosados, pliegues en las articulaciones y pliegue de la
+// uña más oscuro: la mano deja de verse como un objeto liso.
+
+const uvs = new Float32Array(vertexCount * 2);
+const colors = new Uint8Array(vertexCount * 4);
+const segmentDistance = (p, a, b) => {
+  const ab = b.clone().sub(a);
+  const t = Math.min(1, Math.max(0, p.clone().sub(a).dot(ab) / ab.lengthSq()));
+  return { d: p.distanceTo(a.clone().addScaledVector(ab, t)), t };
+};
+const frameData = FINGERS.map((finger, index) => {
+  const f = frames[index];
+  const q = new THREE.Quaternion().fromArray(f.quaternion);
+  return { base: new THREE.Vector3().fromArray(f.position), inv: q.clone().invert(), scale: f.scale };
+});
+const point = new THREE.Vector3();
+for (let v = 0; v < vertexCount; v += 1) {
+  point.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]);
+  uvs[v * 2] = point.x / 6;
+  uvs[v * 2 + 1] = point.y / 6;
+  let red = 0;
+  let dark = 0;
+  FINGERS.forEach((finger) => {
+    const { points, radii } = finger;
+    // Yema: más irrigada.
+    const tip = points[3];
+    red = Math.max(red, Math.max(0, 1 - point.distanceTo(tip) / (radii[3] * 2.2)) * 0.9);
+    // Pliegues de las articulaciones (anillos finos).
+    for (let j = 1; j <= 2; j += 1) {
+      const axis = points[j + 1].clone().sub(points[j - 1]).normalize();
+      const along = point.clone().sub(points[j]).dot(axis);
+      const radial = point.clone().sub(points[j]).addScaledVector(axis, -along).length();
+      if (radial < radii[j] * 1.5) {
+        dark = Math.max(dark, Math.exp(-((along / 0.09) ** 2)) * 0.55);
+        red = Math.max(red, Math.exp(-((along / 0.45) ** 2)) * 0.45);
+      }
+    }
+  });
+  // Nudillos de la palma.
+  for (let k = 1; k < FINGERS.length; k += 1) {
+    const d = point.distanceTo(FINGERS[k].points[0]);
+    red = Math.max(red, Math.max(0, 1 - d / 1.2) * 0.4);
+  }
+  // Pliegue y cutícula alrededor de cada uña.
+  frameData.forEach(({ base, inv, scale }) => {
+    const local = point.clone().sub(base).applyQuaternion(inv).divideScalar(scale);
+    if (local.z < -0.35 || local.z > 0.4) return;
+    const fold = Math.exp(-(((local.y + 0.02) / 0.07) ** 2)) * (Math.abs(local.x) < 0.5 ? 1 : 0);
+    const side = Math.abs(local.y - 0.45) < 0.6 ? Math.exp(-(((Math.abs(local.x) - 0.47) / 0.06) ** 2)) : 0;
+    dark = Math.max(dark, fold * 0.55, side * 0.35);
+    red = Math.max(red, fold * 0.7, side * 0.5);
+  });
+  const r = 1 - dark * 0.22;
+  const g = 1 - red * 0.13 - dark * 0.3;
+  const b = 1 - red * 0.16 - dark * 0.3;
+  colors[v * 4] = Math.round(r * 255);
+  colors[v * 4 + 1] = Math.round(g * 255);
+  colors[v * 4 + 2] = Math.round(b * 255);
+  colors[v * 4 + 3] = 255;
+}
+
 // ---------- Guardar ----------
 
 const normals16 = new Int16Array(normals.length);
 for (let i = 0; i < normals.length; i += 1) normals16[i] = Math.round(normals[i] * 32767);
 const useShort = vertexCount < 65536;
 const indexArray = useShort ? Uint16Array.from(tri) : tri;
-const buffers = [pos, normals16, indexArray];
+const buffers = [pos, normals16, indexArray, uvs, colors];
 const total = buffers.reduce((sum, b) => sum + b.byteLength + ((4 - (b.byteLength % 4)) % 4), 0);
 const out = new Uint8Array(total);
 let offset = 0;
@@ -257,7 +319,7 @@ const meta = {
   vertexCount,
   indexCount: tri.length,
   indexType: useShort ? "uint16" : "uint32",
-  offsets: { position: layout[0], normal: layout[1], index: layout[2] },
+  offsets: { position: layout[0], normal: layout[1], index: layout[2], uv: layout[3], color: layout[4] },
   bounds: { min: geometry.boundingBox.min.toArray(), max: geometry.boundingBox.max.toArray() },
   wristCut: WRIST_CUT,
   frames

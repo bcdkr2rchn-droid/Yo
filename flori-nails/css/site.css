@@ -3262,6 +3262,50 @@ body::after {
   margin-bottom: 8px;
 }
 
+
+/* ---------- Íconos 3D flotantes de cada apartado ---------- */
+
+.section-icon {
+  position: relative;
+  display: block;
+  width: clamp(96px, 9vw, 128px);
+  aspect-ratio: 1;
+  margin: -6px 0 6px -14px;
+}
+
+.section-icon::after {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  width: 46%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.28), transparent);
+  content: "";
+  filter: blur(3px);
+  transform: translateX(-50%);
+  animation: icon-shadow 4.6s ease-in-out infinite;
+}
+
+.section-icon canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes icon-shadow {
+  50% {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(0.85);
+  }
+}
+
+.section-head--stack .section-icon,
+.footer-cta .section-icon {
+  margin-left: -14px;
+}
+
 /* ---------- Responsivo ---------- */
 
 @media (max-width: 1100px) {

@@ -1,4 +1,4 @@
-// Flori Nails · Atelier 3D. Una mano de exhibición de porcelana, como las de alta
+// Flori Nails · Atelier 3D. Una mano con piel realista sobre un pedestal de alta
 // joyería, sobre un pedestal lacado dentro del arco de oro. Cada uña muestra el
 // diseño elegido y se puede tocar para editarla.
 import * as THREE from "three";
@@ -9,11 +9,11 @@ const NAIL_NAMES = ["Pulgar", "Índice", "Medio", "Anular", "Meñique"];
 const HAND_SCALE = 0.205;
 const PEDESTAL_HEIGHT = 0.42;
 export const HAND_TONES = [
-  { id: "porcelana", label: "Porcelana", value: "#f2ebe3" },
-  { id: "nude", label: "Nude", value: "#e6c3ad" },
-  { id: "miel", label: "Miel", value: "#cf9f80" },
-  { id: "canela", label: "Canela", value: "#a26e53" },
-  { id: "cacao", label: "Cacao", value: "#6b4434" }
+  { id: "clara", label: "Clara", value: "#efcdb9" },
+  { id: "media", label: "Media", value: "#d7a586" },
+  { id: "miel", label: "Miel", value: "#bf8a68" },
+  { id: "canela", label: "Canela", value: "#98654a" },
+  { id: "cacao", label: "Cacao", value: "#66412f" }
 ];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -40,8 +40,65 @@ async function loadHand() {
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3, true));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  if (meta.offsets.uv !== undefined) {
+    geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(buffer, meta.offsets.uv, meta.vertexCount * 2), 2));
+    geometry.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buffer, meta.offsets.color, meta.vertexCount * 4), 4, true));
+  }
   geometry.computeBoundingSphere();
   return { geometry, meta };
+}
+
+// Poros y micro relieve de la piel: normales y rugosidad finas en mosaico.
+function skinMaps() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const rough = document.createElement("canvas");
+  rough.width = rough.height = size;
+  const ctx = canvas.getContext("2d");
+  const rctx = rough.getContext("2d");
+  const image = ctx.createImageData(size, size);
+  const rimage = rctx.createImageData(size, size);
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const height = new Float32Array(size * size);
+  for (let i = 0; i < size * size; i += 1) height[i] = rand() * 0.25;
+  for (let k = 0; k < 2600; k += 1) {
+    const cx = Math.floor(rand() * size);
+    const cy = Math.floor(rand() * size);
+    for (let dy = -2; dy <= 2; dy += 1) {
+      for (let dx = -2; dx <= 2; dx += 1) {
+        const d = Math.hypot(dx, dy);
+        if (d > 2) continue;
+        height[((cy + dy + size) % size) * size + ((cx + dx + size) % size)] -= (1 - d / 2) * 0.9;
+      }
+    }
+  }
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const h = (xx, yy) => height[((yy + size) % size) * size + ((xx + size) % size)];
+      const nx = (h(x - 1, y) - h(x + 1, y)) * 1.4;
+      const ny = (h(x, y - 1) - h(x, y + 1)) * 1.4;
+      const length = Math.hypot(nx, ny, 1);
+      const i = (y * size + x) * 4;
+      image.data[i] = (nx / length * 0.5 + 0.5) * 255;
+      image.data[i + 1] = (ny / length * 0.5 + 0.5) * 255;
+      image.data[i + 2] = (1 / length * 0.5 + 0.5) * 255;
+      image.data[i + 3] = 255;
+      const r = 0.42 + Math.max(0, -h(x, y)) * 0.35 + rand() * 0.08;
+      rimage.data[i] = rimage.data[i + 1] = rimage.data[i + 2] = Math.min(255, r * 255);
+      rimage.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  rctx.putImageData(rimage, 0, 0);
+  const normalMap = new THREE.CanvasTexture(canvas);
+  const roughnessMap = new THREE.CanvasTexture(rough);
+  [normalMap, roughnessMap].forEach((t) => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(9, 9);
+  });
+  return { normalMap, roughnessMap };
 }
 
 function buildPedestal() {
@@ -88,7 +145,7 @@ class NailAtelier {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.className = "nail-stage__canvas";
     renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "Mano de exhibición en 3D con tu diseño de uñas. Arrastra para girarla y toca una uña para editarla.");
+    renderer.domElement.setAttribute("aria-label", "Mano en 3D con tu diseño de uñas. Arrastra para girarla y toca una uña para editarla.");
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
@@ -105,15 +162,23 @@ class NailAtelier {
 
     const { geometry, meta } = await loadHand();
     this.meta = meta;
+    const skin = skinMaps();
     this.skin = new THREE.MeshPhysicalMaterial({
-      color: HAND_TONES[0].value,
-      roughness: 0.24,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-      sheen: 0.35,
-      sheenRoughness: 0.5,
-      sheenColor: new THREE.Color("#fff6ee"),
-      envMapIntensity: 1.15
+      color: HAND_TONES[1].value,
+      vertexColors: Boolean(geometry.getAttribute("color")),
+      roughness: 1,
+      roughnessMap: skin.roughnessMap,
+      normalMap: skin.normalMap,
+      normalScale: new THREE.Vector2(0.32, 0.32),
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.38,
+      // Brillo rojizo en los bordes y sombras cálidas imitan la luz que atraviesa la piel.
+      sheen: 0.18,
+      sheenRoughness: 0.6,
+      sheenColor: new THREE.Color("#f3c2b0"),
+      emissive: new THREE.Color("#3a1a10"),
+      emissiveIntensity: 0.06,
+      envMapIntensity: 0.9
     });
     const handMesh = new THREE.Mesh(geometry, this.skin);
     handMesh.castShadow = true;
@@ -427,8 +492,8 @@ function connectToolbar(atelier) {
       button.className = "tone-swatch";
       button.style.setProperty("--tone", tone.value);
       button.title = tone.label;
-      button.setAttribute("aria-label", `Mano en tono ${tone.label}`);
-      button.setAttribute("aria-pressed", String(index === 0));
+      button.setAttribute("aria-label", `Piel ${tone.label.toLocaleLowerCase("es")}`);
+      button.setAttribute("aria-pressed", String(index === 1));
       button.addEventListener("click", () => {
         tones.querySelectorAll(".tone-swatch").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
         atelier.setTone(tone.value);
