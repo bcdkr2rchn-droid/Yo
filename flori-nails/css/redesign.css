@@ -3629,3 +3629,8 @@ summary:focus-visible {
     height: 30px;
   }
 }
+
+/* El fondo de "Sobre Flori" es oscuro: el subtítulo usa el dorado claro para leerse bien. */
+.about-copy h2 em {
+  color: var(--copper-light);
+}
