@@ -657,6 +657,7 @@ function connectDesigner() {
     updateDesigner();
   });
 
+  byId("design-surprise")?.addEventListener("click", surpriseDesign);
   updateDesigner();
 }
 
@@ -698,6 +699,61 @@ function updateDesigner() {
   renderNailPreview();
   updatePreviewLabels();
   updateBookingDesignSummary();
+  publishDesign();
+}
+
+// Comparte el diseño con la vista 3D (js/atelier3d.js).
+function getDesignSnapshot() {
+  return {
+    nails: NAIL_NAMES.map((_, index) => ({ ...getNailDesign(index), decorations: [...getNailDesign(index).decorations] })),
+    selected: state.design.selectedNail
+  };
+}
+
+function publishDesign() {
+  document.dispatchEvent(new CustomEvent("flori:design", { detail: getDesignSnapshot() }));
+}
+
+window.FloriDesigner = {
+  getState: getDesignSnapshot,
+  selectNail: (nail) => selectNail(nail)
+};
+
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function surpriseDesign() {
+  const palette = [...SWATCHES].sort(() => Math.random() - 0.5);
+  const colorCount = 1 + Math.floor(Math.random() * 3);
+  const decorations = [...DECORATIONS].sort(() => Math.random() - 0.5)
+    .slice(0, Math.floor(Math.random() * 3))
+    .map((item) => item.id);
+  state.design = {
+    ...state.design,
+    shape: pickRandom(Object.keys(FORM_NAMES)),
+    length: pickRandom(["corta", "mediana", "larga", "xl"]),
+    colors: palette.slice(0, colorCount).map((item) => item.value),
+    finish: pickRandom(FINISHES).id,
+    french: Math.random() > 0.6 ? pickRandom(Object.keys(FRENCH_NAMES).filter(Boolean)) : "",
+    decorations,
+    selectedNail: "all",
+    nailStyles: Array.from({ length: 5 }, () => ({}))
+  };
+  // Un acento: a veces el anular lleva un tono y detalle propios.
+  if (Math.random() > 0.45) {
+    state.design.nailStyles[3] = {
+      color: pickRandom(SWATCHES).value,
+      decorations: [pickRandom(["cristales", "perlas", "destellos", "botanico"])]
+    };
+  }
+  byId("design-preset").value = "";
+  byId("design-shape").value = state.design.shape;
+  byId("design-length").value = state.design.length;
+  byId("french-style").value = state.design.french;
+  renderDesignerControls();
+  updateDesigner();
+  setStatus(byId("design-color-status"), "Combinación sorpresa lista: ajústala a tu gusto.");
 }
 
 function svgElement(name, attributes = {}) {

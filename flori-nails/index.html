@@ -16,7 +16,14 @@
   <link rel="preload" as="image" href="assets/gallery/optimized/IMG_1783.webp" fetchpriority="high">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/redesign.css?v=atelier-pearl-v3">
-  <script src="js/app.js?v=atelier-photo-editor-v1" defer></script>
+  <link rel="stylesheet" href="css/luxe.css?v=luxe-3d-v1">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script src="js/app.js?v=luxe-3d-v1" defer></script>
+  <script src="js/enhance.js?v=luxe-3d-v1" defer></script>
+  <script type="module" src="js/atelier3d.js?v=luxe-3d-v1"></script>
+  <script type="module" src="js/hero3d.js?v=luxe-3d-v1"></script>
 </head>
 <body>
   <!--
@@ -180,13 +187,28 @@
       <div class="designer">
         <div class="designer-preview">
           <div class="preview-topline">
-            <span>VISTA EN TIEMPO REAL</span>
+            <span>ATELIER 3D · TIEMPO REAL</span>
             <span class="preview-live"><i aria-hidden="true"></i> TU PROPUESTA</span>
           </div>
           <div class="nail-stage" id="nail-stage">
             <svg id="design-preview" class="nail-preview" viewBox="0 0 440 600" role="group" aria-label="Previsualización interactiva de una mano. Selecciona una uña para editarla."></svg>
           </div>
-          <p class="nail-stage-hint" id="nail-stage-status">Elige forma, longitud, tonos y detalles. La mano se actualiza al instante; toca una uña para personalizarla.</p>
+          <div class="stage-toolbar" id="stage-toolbar" hidden>
+            <div class="stage-views" role="group" aria-label="Encuadre de la vista 3D">
+              <button type="button" data-view="mano" aria-pressed="true">Mano</button>
+              <button type="button" data-view="cerca" aria-pressed="false">De cerca</button>
+              <button type="button" data-view="perfil" aria-pressed="false">Perfil</button>
+            </div>
+            <button type="button" class="stage-rotate" id="stage-rotate" aria-pressed="false"><span aria-hidden="true">⟳</span> Girar</button>
+          </div>
+          <div class="stage-extras">
+            <div class="skin-tones" id="skin-tones" role="group" aria-label="Tono de piel de la mano" hidden><span>Tono de piel</span></div>
+            <div class="stage-actions">
+              <button type="button" class="stage-chip" id="design-surprise"><span aria-hidden="true">✦</span> Sorpréndeme</button>
+              <button type="button" class="stage-chip" id="design-save" hidden><span aria-hidden="true">↓</span> Guardar imagen</button>
+            </div>
+          </div>
+          <p class="nail-stage-hint" id="nail-stage-status">Arrastra para girar la mano en 3D, acércate con la rueda o pellizcando y toca una uña para personalizarla. Cada cambio se refleja al instante.</p>
           <div class="preview-caption">
             <span>Tu diseño, uña por uña</span>
             <span>Ilustración orientativa</span>
