@@ -28,24 +28,28 @@ Primera escena construida: **entrada → galería de arcos → Diagnóstico**.
 El objeto del Diagnóstico es por ahora un **modelo 3D provisional** de lupa (cristal que amplía lo que hay detrás,
 metal champán y mango de travertino): las imágenes PNG de los seis servicios todavía no están en el proyecto.
 
-## En el celular — `escenas.js`
+## En el celular y en la vista de escritorio
 
-El recorrido fotográfico anterior (las seis fotos con los objetos flotando y la explicación abajo), hasta adaptar la
-casa al formato vertical.
+- En el celular se usa la misma casa en 3D: campo de visión más abierto, textos y panel reacomodados, y el objeto se
+  elige tocándolo.
+- `?desktop=1` (o `#desktop`) muestra la composición de escritorio de 1920 × 1080 completa, a escala, en cualquier
+  pantalla (por ejemplo, un iPhone en horizontal).
+- Sin WebGL 2: alternativa ligera con todo el contenido sobre el fondo de la casa, sin 3D.
 
 ## Archivos
 
 - `index.html` — página, estilos e interfaz de ambos modos; todo el contenido comercial vive aquí (tarjetas,
   formulario de Netlify, guía, preguntas) y se lee completo en «Toda la información».
-- `casa.js` — la casa navegable (ordenador). `escenas.js` — el recorrido fotográfico (celular).
+- `casa.js` — la casa navegable.
 - `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`). `nucleo.js` — puente de `THREE`.
 - `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
-  y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP.
+  y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP (las
+  escenas que aún no tienen sala se guardan para las siguientes).
 - `assets/lib/` — three r160 (módulo) y GSAP 3.13 (ScrollTrigger, ScrollToPlugin).
 - `herramientas/` — `profundidad.py` y `capas.py`, para separar nuevas fotos en capas (necesitan los modelos ONNX
   `onnx-community/depth-anything-v2-base` y `Carve/LaMa-ONNX`, que no se guardan en el repositorio).
 
-Sin WebGL 2 el sitio pasa al recorrido de fotos o, si tampoco se puede, al texto completo. Con «reducir movimiento»
+Con «reducir movimiento»
 no hay flotación, ni balanceo de hojas, ni suavizado del desplazamiento.
 
 ## Publicar en Netlify
