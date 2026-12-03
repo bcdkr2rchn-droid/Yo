@@ -964,14 +964,15 @@ async function arrancaModoCasa() {
   const aEtiqueta = (l) => irA(EST.findIndex((e) => e.id === l));
   const libre = () => !html.classList.contains('lectura') && !panel.classList.contains('abierto') && !enHoja;
   // rueda y trackpad: un paso por gesto; la inercia del trackpad no encadena pasos, un giro continuo de la rueda sí
-  // (la inercia siempre se apaga: un gesto nuevo es una pausa, un empujón que crece o una rueda que sigue girando igual)
+  // (la inercia siempre se apaga: un gesto nuevo es una pausa, un empujón que crece o la muesca siguiente de una rueda)
   const rueda = { acc: 0, bloq: false, t: 0, ult: 0, ultD: 0 };
   addEventListener('wheel', (e) => {
     if (!libre() || (e.target.closest && e.target.closest('.hoja,.panel'))) return;
     e.preventDefault();
     const d0 = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX, d = d0 * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
-    const ad = Math.abs(d), ahora = performance.now(), hueco = ahora - rueda.ult, desde = ahora - rueda.t;
-    const nuevo = hueco > 450 || (desde > 500 && ad > rueda.ultD * 1.3 + 3) || (desde > 850 && ad > 20 && ad >= rueda.ultD * 0.95);
+    // tiempos del propio evento (cuándo lo registró el navegador): un cuadro lento no se confunde con una pausa del gesto
+    const ad = Math.abs(d), ahora = e.timeStamp || performance.now(), hueco = ahora - rueda.ult, desde = ahora - rueda.t;
+    const nuevo = hueco > 1200 || (hueco > 450 && ad >= rueda.ultD) || (hueco > 200 && ad >= 50 && ad >= rueda.ultD) || (desde > 500 && ad > rueda.ultD * 1.4 + 4);
     rueda.ult = ahora; rueda.ultD = ad;
     if (hueco > 450) rueda.acc = 0;
     if (rueda.bloq) { if (!nuevo) return; rueda.bloq = false; rueda.acc = 0; }
