@@ -180,7 +180,7 @@ void main(){
   float sl = smoothstep(0.85, 0.0, length((vUv - vec2(0.1, 0.18)) * vec2(1.0, 1.25)));
   float sd = uVert > 0.5 ? smoothstep(0.75, 0.0, length((vUv - vec2(0.5, 0.12)) * vec2(0.5, 1.15)))
                          : smoothstep(0.62, 0.0, length((vUv - vec2(0.08, 0.5)) * vec2(1.0, 0.6)));
-  c *= 1.0 - uOscuro * 0.5 * sl - uOscuroD * 0.42 * sd;
+  c *= 1.0 - uOscuro * 0.5 * sl - uOscuroD * 0.5 * sd;
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
   c *= vec3(1.012, 1.0, 0.975);
   vec2 q = (vUv - 0.5) * vec2(1.0, 0.85); c *= 1.0 - dot(q, q) * 0.55;

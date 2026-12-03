@@ -421,6 +421,28 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   let pausada = false;
   const aguja = { a: 0, v: 0 };
   const cajaF = new THREE.Box3(), cajaT = new THREE.Box3();
+  // anotaciones: cada punto de la explicación se ancla a una pieza del objeto (nombre de la pieza y desplazamiento
+  // dentro de su caja, en fracciones de media caja y en los ejes de la propia pieza); de arriba abajo en reposo
+  // (piezas que no giran por su cuenta; con «espejo», la interfaz elige el lado del objeto que mira hacia los textos)
+  const ANCLAS = {
+    diagnostico: [['Lente', [0, 0.5, 1]], ['Aro', [0.97, -0.1, 0], 1], ['Mango', [0, -0.3, 0]]],
+    estrategia: [['Eje', [0, 0, 1]], ['Aro_exterior', [0.96, -0.2, 0], 1], ['Aro_exterior', [0.62, -0.74, 0], 1]],
+    branding: [['Muestra_02', [0, 0.8, 1]], ['Muestra_04', [0, 0.5, 1]], ['Pivote', [0, 0, 1]]],
+    web: [['Display', [0.6, 0.6, 0], 1], ['Panel_01', [0, 0, 0]], ['Telefono_cuerpo', [0, 0, 0]]],
+    seo: [['Enfoque_1_lente', [0, 0.6, 0]], ['Tubo_0_aro_oro', [-0.97, 0, 0], 1], ['Tubo_1_piel', [0, -0.9, 0]]],
+    marketing: [['Borde', [0, 0.97, 0]], ['Interior_vino', [0, 0, 0.9]], ['Mango', [0, -0.6, 0]]],
+  };
+  const cajasLoc = new Map(), mInv = new THREE.Matrix4(), mRel = new THREE.Matrix4();
+  const puntoAncla = (raiz, n, off) => {
+    const nd = nodo(raiz, n); if (!nd) return raiz.getWorldPosition(new THREE.Vector3());
+    let c = cajasLoc.get(nd);
+    if (!c) {   // la caja de la pieza en su propio espacio (una vez)
+      raiz.updateMatrixWorld(true); mInv.copy(nd.matrixWorld).invert(); const b = new THREE.Box3();
+      nd.traverse((o) => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(cajaT.copy(o.geometry.boundingBox).applyMatrix4(mRel.multiplyMatrices(mInv, o.matrixWorld))); } });
+      c = { centro: b.getCenter(new THREE.Vector3()), medio: b.getSize(new THREE.Vector3()).multiplyScalar(0.5) }; cajasLoc.set(nd, c);
+    }
+    return nd.localToWorld(new THREE.Vector3(c.centro.x + c.medio.x * off[0], c.centro.y + c.medio.y * off[1], c.centro.z + c.medio.z * off[2]));
+  };
   [...ondas, ...ondasV].forEach((o) => o.traverse((h) => (h.userData.sinCaja = true)));
   const focoPrev = { id: null };
 
@@ -534,15 +556,19 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     const enVertical = cam.aspect < 1;
     uFin.uVert.value = enVertical ? 1 : 0;
     if (cam.view && cam.view.enabled) cam.clearViewOffset();
-    if (enVertical && objF && f > 0.001) {
-      // el objeto queda centrado en el hueco libre (estado.hueco: de la cabecera al panel) y, si no cabe, se aleja un poco
+    let elegido = null;
+    if (objF && f > 0.001) {
       let centro = objF.g ? objF.g.position : CN[1].pos, radio = 0.55;
       if (objF.raiz) {   // la caja del objeto (sin las ondas que viajan): su centro y su tamaño reales
         objF.raiz.updateMatrixWorld(true); cajaF.makeEmpty();
         objF.raiz.traverse((o) => { if (o.isMesh && o.visible && !o.userData.sinCaja) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); cajaF.union(cajaT.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
         centro = cajaF.getCenter(new THREE.Vector3()); cajaF.getSize(tmp2); radio = Math.max(tmp2.x, tmp2.y) * 0.5;
       }
-      const c = radioEnPantalla(centro, radio);
+      elegido = { centro, radio };
+    }
+    if (enVertical && elegido) {
+      // el objeto queda centrado en el hueco libre (estado.hueco: de la cabecera al panel) y, si no cabe, se aleja un poco
+      const c = radioEnPantalla(elegido.centro, elegido.radio);
       const [ha, hb] = estado.hueco, alto = (hb - ha) * H;
       const z = 1 + (clamp(Math.max(c.r / (alto * 0.4), c.r / (W * 0.4)), 1, 2.4) - 1) * f;
       cam.setViewOffset(W, H, (c.x - W * 0.5 * z) * f, (c.y - H * (ha + hb) * 0.5 * z) * f, W * z, H * z);
@@ -599,7 +625,19 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     if (OBJ[ID]) { const o = OBJ[ID]; o.raiz.getWorldPosition(tmp); items.push({ id: ID, ...radioEnPantalla(tmp.clone(), o.r * o.raiz.scale.x), visible: cercaEst }); }
     if (ID === 'galeria') obras.forEach((o) => items.push({ id: o.id, ...radioEnPantalla(o.g.position.clone(), 0.55), visible: cercaEst }));
     if (ID === 'terraza') items.push({ id: 'contacto', ...radioEnPantalla(CN[1].pos.clone(), 0.8), visible: cercaEst });
-    return { items, estacion: actual, p, cerca: cercaEst };
+    // el objeto elegido en pantalla y sus anclas (para las anotaciones de la interfaz)
+    let foco = null;
+    if (elegido && fid && f > 0.02) {
+      const c = radioEnPantalla(elegido.centro, elegido.radio);
+      const anclas = OBJ[fid] && ANCLAS[fid] ? ANCLAS[fid].map(([n, off, espejo]) => {
+        const a = enPantalla(puntoAncla(OBJ[fid].raiz, n, off));
+        if (!espejo) return { x: a.x, y: a.y };
+        const b = enPantalla(puntoAncla(OBJ[fid].raiz, n, [-off[0], off[1], off[2]]));
+        return { x: a.x, y: a.y, x2: b.x, y2: b.y };
+      }) : [];
+      foco = { id: fid, f, x: c.x, y: c.y, r: c.r, anclas };
+    }
+    return { items, estacion: actual, p, cerca: cercaEst, foco };
   }
 
   // ---------- antes de mostrar: texturas ya en la GPU y todos los sombreadores compilados ----------

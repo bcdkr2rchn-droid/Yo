@@ -51,7 +51,7 @@ export function creaObjetos(THREE, { entorno, vidrio, enSRGB, capaVidrio, mesa, 
   // 1 · Diagnóstico — lupa (la de la primera versión: aro fino, mango de travertino)
   // ======================================================================
   const R = 0.36;
-  const mangoL = grupo(null, [R * Math.cos(-0.82), R * Math.sin(-0.82), 0], [0, 0, -0.82 - Math.PI / 2],
+  const mangoL = grupo('Mango', [R * Math.cos(-0.82), R * Math.sin(-0.82), 0], [0, 0, -0.82 - Math.PI / 2],
     malla(torno([[0.0, 0], [0.034, 0], [0.04, 0.03], [0.034, 0.07], [0.04, 0.1], [0.036, 0.13]], 48), champan),
     malla(torno([[0, 0.13], [0.038, 0.13], [0.046, 0.3], [0.05, 0.48], [0.046, 0.6], [0.0, 0.63]], 48), traver),
     malla(new THREE.SphereGeometry(0.03, 24, 16), champan, null, [0, 0.62, 0]));
