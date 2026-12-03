@@ -12,7 +12,7 @@
 //     refractan en pantalla lo que hay detrás (se ve la arquitectura a través de ellos).
 //   · la mesa de Branding (foto cenital de materiales), la galería con trabajos propios y la terraza al atardecer.
 //   · luz de sol con sombras de hojas que se mecen, piso de travertino que refleja, profundidad de campo y el CN de cristal.
-// La cámara sigue una curva 3D según el avance (estado.p de GSAP ScrollTrigger) y responde al cursor.
+// La cámara sigue una curva 3D según el avance (estado.p, que mueve la navegación por pasos de index.html) y responde al cursor.
 //
 //   const casa = await arrancaCasa({ canvas, reduce, progreso, tam })
 //   casa.estado = { p, foco, focoId, sobre, mx, my, vela }   ← la interfaz escribe aquí
@@ -358,8 +358,12 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   // del desenfoque y la frecuencia del reflejo del piso (un escalón cada vez; si no mejora, se vuelve y se queda)
   const NIVELES = [{ esc: 1, n: 36, esp: 1 }, { esc: 0.84, n: 28, esp: 1 }, { esc: 0.72, n: 22, esp: 2 }, { esc: 0.62, n: 16, esp: 2 }];
   const Q = { nivel: 0, fijo: !(!/[?&]prueba/.test(location.search) || /[?&]adapta/.test(location.search)), probando: 0, antes: 0, lista: [], ultimo: 0, cuadro: 0 };
+  let medida = '';
   function ajusta() {
     const tm = tam ? tam() : { W: innerWidth, H: innerHeight, escala: 1 };
+    // rehacer los búferes cuesta un tirón: solo si de verdad cambió el tamaño o la calidad
+    const nueva = [tm.W, tm.H, tm.escala, window.devicePixelRatio, Q.nivel].join();
+    if (nueva === medida) return; medida = nueva;
     W = tm.W; H = tm.H;
     dpr = Math.min((window.devicePixelRatio || 1) * (tm.escala || 1), 1.5, Math.sqrt(3.8e6 / (W * H))) * NIVELES[Q.nivel].esc;
     uDof.uN.value = NIVELES[Q.nivel].n;

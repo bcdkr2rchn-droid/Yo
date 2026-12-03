@@ -249,16 +249,14 @@ html.vista-escritorio{--vw:19.2px;--vh:10.8px}
 html.vista-escritorio body{background:#0d0906}
 html.vista-escritorio #escenario{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;z-index:1;background:#2a1d16}
 html.vista-escritorio.lectura #escenario{position:static;width:auto;height:auto;transform:none!important;overflow:visible;background:none}
-html.casa #gl{touch-action:pan-y}
+html.casa #gl{touch-action:none}
 .casa-ui,.recorrido-alto{display:none}
-html.casa,html.casa body{overflow:auto;height:auto;overscroll-behavior:none}
+html.casa:not(.lectura),html.casa:not(.lectura) body{overflow:hidden;height:100%;overscroll-behavior:none}
 html.casa body{background:#2a1d16}
 html.casa.raton body{cursor:none}
-html.casa .recorrido-alto{display:block;height:1220vh}
 html.casa .casa-ui{display:block}
 html.casa .avance,html.casa .pista,html.casa #hilo,html.casa .velo,html.casa #objetos{display:none}
 html.casa #tarjetas{visibility:hidden;pointer-events:none}
-html.casa.enfoque,html.casa.enfoque body{overflow:hidden}
 html.casa.raton a,html.casa.raton button,html.casa.raton summary,html.casa.raton label,html.casa.raton input,html.casa.raton select,html.casa.raton textarea{cursor:none}
 html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja textarea{cursor:text}
 .casa-ui{position:fixed;inset:0;z-index:20;pointer-events:none;color:var(--papel)}
@@ -365,8 +363,8 @@ html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja t
 .cerrar-c{position:absolute;right:16px;top:16px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(30,16,10,.25);color:var(--papel);font:300 22px/1 var(--sans);box-shadow:inset 0 0 0 1px rgba(233,220,192,.5);pointer-events:auto;transition:transform .6s var(--curva),background .3s}
 .cerrar-c:hover{background:rgba(251,248,242,.14);transform:rotate(90deg)}
 /* vista detallada: un panel a sangre en el borde derecho; la escena queda detrás, velada */
-.velo{position:fixed;inset:0;z-index:69;background:radial-gradient(120% 100% at 20% 50%,rgba(24,12,7,.35),rgba(24,12,7,.62));opacity:0;visibility:hidden;transition:opacity .8s var(--curva),visibility 0s .8s;pointer-events:auto}
-html.con-hoja .velo{opacity:1;visibility:visible;transition-delay:0s}
+.velo-hoja{position:fixed;inset:0;z-index:69;background:radial-gradient(120% 100% at 20% 50%,rgba(24,12,7,.35),rgba(24,12,7,.62));opacity:0;visibility:hidden;transition:opacity .8s var(--curva),visibility 0s .8s;pointer-events:auto}
+html.con-hoja .velo-hoja{opacity:1;visibility:visible;transition-delay:0s}
 .hoja{position:fixed;top:0;right:0;bottom:0;width:min(680px,calc(var(--vw)*46));z-index:70;overflow:auto;overscroll-behavior:contain;pointer-events:auto;color:var(--papel);
   background:linear-gradient(180deg,rgba(38,22,14,.9),rgba(26,15,10,.86));-webkit-backdrop-filter:blur(30px) saturate(1.25);backdrop-filter:blur(30px) saturate(1.25);
   box-shadow:inset 1px 0 0 rgba(217,183,126,.4),-80px 0 140px -60px rgba(10,4,2,.7);clip-path:inset(0 0 0 100%);transition:clip-path 1s var(--curva),visibility 0s 1s;visibility:hidden}
@@ -743,7 +741,7 @@ html.lectura .tarjeta{border-radius:0;border-bottom:1px solid rgba(217,183,126,.
     <div class="progreso-linea"><i id="progreso-lleno"></i><div class="progreso-paradas" id="progreso-paradas"></div></div>
   </nav>
 </div>
-<div class="velo" id="velo" aria-hidden="true"></div>
+<div class="velo-hoja" id="velo" aria-hidden="true"></div>
 <aside class="hoja" id="hoja" aria-label="Vista detallada" aria-hidden="true"><button class="cerrar-c" type="button" data-cerrar-hoja aria-label="Cerrar la vista detallada">×</button><div id="hoja-cuerpo"></div></aside>
 <div class="cursor" id="cursor" aria-hidden="true"><b></b><i></i><span>Ver</span></div>
 
@@ -803,7 +801,7 @@ document.addEventListener('click', (e) => { if (panel.classList.contains('abiert
 // modo texto
 const lectura = (si) => {
   html.classList.toggle('lectura', si);
-  if (C) { C.pausa(si); if (si) { cerrarHoja(true); cerrarServicio(true); } else { scrollTo(0, 0); window.ScrollTrigger && window.ScrollTrigger.refresh(); } }
+  if (C) { C.pausa(si); if (si) { cerrarHoja(true); cerrarServicio(true); } else scrollTo(0, 0); }
   $$('.tarjeta').forEach((t) => { t.style.transform = ''; });
   if (si) { abre(false); scrollTo(0, 0); }
 };
@@ -909,8 +907,7 @@ const nombreItem = (id) => (ESPACIOS[id] ? `${ESPACIOS[id].n} · ${ESPACIOS[id].
 
 async function arrancaModoCasa() {
   const [{ arrancaCasa }] = await Promise.all([import('./casa.js'), cargaScript('assets/lib/gsap/gsap.min.js')]);
-  await cargaScript('assets/lib/gsap/ScrollTrigger.min.js'); await cargaScript('assets/lib/gsap/ScrollToPlugin.min.js');
-  const gsap = window.gsap, ST = window.ScrollTrigger; gsap.registerPlugin(ST, window.ScrollToPlugin);
+  const gsap = window.gsap;
   const prueba = q.has('prueba');
   if (prueba) gsap.ticker.lagSmoothing(0);   // capturas en un navegador sin GPU: el tiempo real manda
   history.scrollRestoration = 'manual'; scrollTo(0, 0);
@@ -932,11 +929,8 @@ async function arrancaModoCasa() {
   gsap.set([...lineas('#portada'), ...lineas('#rotulos')], { yPercent: 115 });
   gsap.set(['.portada-ceja', '#entrar', '#desliza', '#progreso'], { autoAlpha: 0 });
 
-  // un solo timeline atado al desplazamiento: cámara y textos se mueven juntos; responde rápido (poca inercia)
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-    trigger: '#recorrido', start: 'top top', end: 'bottom bottom', scrub: reduce ? true : 0.5,
-    snap: reduce ? false : { snapTo: 'labelsDirectional', duration: { min: 0.3, max: 0.8 }, delay: 0.12, ease: 'power2.inOut' },
-  } });
+  // un solo timeline para todo el recorrido: cámara y textos se mueven juntos; lo mueve la navegación por pasos (abajo)
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   tl.to(prog, { p: 1, duration: 1 }, 0)
     .fromTo(lineas('#portada'), { yPercent: 0, autoAlpha: 1 }, { yPercent: -125, autoAlpha: 0, stagger: 0.003, duration: 0.03, ease: 'power2.in', immediateRender: false }, 0.004)
     .fromTo(['.portada-ceja', '#entrar', '#desliza'], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.02, immediateRender: false }, 0);
@@ -948,20 +942,92 @@ async function arrancaModoCasa() {
     tl.fromTo(l, { yPercent: 115, autoAlpha: 1 }, { yPercent: 0, autoAlpha: 1, stagger: paso * 0.03, duration: paso * 0.2, ease: 'power3.out', immediateRender: false }, entra);
     if (u < 1) tl.to(l, { yPercent: -125, autoAlpha: 0, stagger: paso * 0.02, duration: paso * 0.16, ease: 'power2.in' }, sale);
   });
-  if (prueba) window.__casa = { tl, E, gsap };
-  const aEtiqueta = (l, dur = 1.6) => gsap.to(window, { scrollTo: tl.scrollTrigger.labelToScroll(l), duration: reduce ? 0 : dur, ease: 'power2.inOut' });
+  if (prueba) window.__casa = { tl, E, gsap, nav: () => ({ i: nav.i, p: tl.progress(), moviendo: !!nav.tw }) };
+
+  // ---------- navegación por pasos: un gesto lleva al espacio siguiente (rueda, deslizar, teclas, línea de avance) ----------
+  // sin desplazamiento nativo: en el iPhone la barra de Safari ya no aparece y desaparece (eso redimensionaba la escena
+  // a mitad del movimiento) y el gesto funciona igual con la ficha de un objeto abierta (la cierra y sigue)
+  const U = EST.map((e) => e.u), ULT = U.length - 1;
+  const nav = { i: 0, tw: null };
+  const cercano = (p) => U.reduce((m, u, k) => (Math.abs(u - p) < Math.abs(U[m] - p) ? k : m), 0);
+  const irA = (k) => {
+    k = Math.max(0, Math.min(ULT, k));
+    if (enHoja) cerrarHoja(true);
+    if (servicioAbierto) cerrarServicio();
+    nav.i = k;
+    const pasos = Math.abs(U[k] - tl.progress()) * ULT;
+    if (nav.tw) nav.tw.kill();
+    nav.tw = gsap.to(tl, { progress: U[k], duration: reduce ? 0.01 : Math.min(2.6, 0.55 + 0.55 * Math.sqrt(pasos) + 0.12 * pasos), ease: 'power2.inOut', onComplete: () => { nav.tw = null; } });
+  };
+  const avanza = (d) => irA((nav.tw ? nav.i : cercano(tl.progress())) + d);
+  const aEtiqueta = (l) => irA(EST.findIndex((e) => e.id === l));
+  const libre = () => !html.classList.contains('lectura') && !panel.classList.contains('abierto') && !enHoja;
+  // rueda y trackpad: un paso por gesto; la inercia del trackpad no encadena pasos, un giro continuo de la rueda sí
+  const rueda = { acc: 0, bloq: false, t: 0, ult: 0 };
+  addEventListener('wheel', (e) => {
+    if (!libre() || (e.target.closest && e.target.closest('.hoja,.panel'))) return;
+    e.preventDefault();
+    const d0 = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX, d = d0 * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    const ahora = performance.now(), hueco = ahora - rueda.ult; rueda.ult = ahora;
+    if (hueco > 200) { rueda.bloq = false; rueda.acc = 0; }
+    if (rueda.bloq) { if (ahora - rueda.t > 850 && Math.abs(d) > 40) rueda.bloq = false; else return; }
+    rueda.acc += d;
+    if (Math.abs(rueda.acc) > 24) { avanza(Math.sign(rueda.acc)); rueda.bloq = true; rueda.t = ahora; rueda.acc = 0; }
+  }, { passive: false });
+  // deslizar (arriba / izquierda = adelante): la cámara sigue al dedo y al soltar llega sola al espacio siguiente
+  const toque = { on: false, x: 0, y: 0, t: 0, eje: null, base: 0, arrastra: false };
+  addEventListener('touchstart', (e) => {
+    toque.on = false;
+    if (!libre() || e.touches.length !== 1 || e.target.closest('.hoja,.panel,input,textarea,select')) return;
+    const t = e.touches[0];
+    Object.assign(toque, { on: true, x: t.clientX, y: t.clientY, t: performance.now(), eje: null, arrastra: false });
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!toque.on) return;
+    if (e.touches.length !== 1) { toque.on = false; return; }
+    const t = e.touches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+    if (!toque.eje) {
+      if (Math.hypot(dx, dy) < 8) return;
+      toque.eje = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+      toque.arrastra = !servicioAbierto && !reduce;
+      if (toque.arrastra) { if (nav.tw) { nav.tw.kill(); nav.tw = null; } toque.base = tl.progress(); nav.i = cercano(toque.base); }
+    }
+    if (e.cancelable) e.preventDefault();
+    if (toque.arrastra) {
+      const d = -(toque.eje === 'y' ? dy : dx) / (toque.eje === 'y' ? innerHeight : innerWidth) * 1.4;
+      tl.progress(Math.max(0, Math.min(1, toque.base + Math.max(-0.6, Math.min(0.6, d)) / ULT)));
+    }
+  }, { passive: false });
+  const suelta = (e) => {
+    if (!toque.on) return; toque.on = false;
+    if (!toque.eje) return;
+    const t = e.changedTouches[0], d = toque.eje === 'y' ? t.clientY - toque.y : t.clientX - toque.x, v = Math.abs(d) / Math.max(1, performance.now() - toque.t);
+    const dir = d < 0 ? 1 : -1;
+    if (Math.abs(d) > 34 || v > 0.3) { if (toque.arrastra) irA(cercano(toque.base) + dir); else avanza(dir); }
+    else if (toque.arrastra) irA(nav.i);   // apenas se movió: vuelve a su sitio
+  };
+  addEventListener('touchend', suelta, { passive: true });
+  addEventListener('touchcancel', suelta, { passive: true });
+  // teclado
+  addEventListener('keydown', (e) => {
+    if (!libre() || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select'))) return;
+    const k = e.key, enBoton = e.target.closest && e.target.closest('button,a');
+    if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !enBoton)) { e.preventDefault(); avanza(1); }
+    else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); avanza(-1); }
+    else if (k === 'Home') { e.preventDefault(); irA(0); } else if (k === 'End') { e.preventDefault(); irA(ULT); }
+  });
 
   // línea de avance: todos los espacios, con acceso directo
   const marcasC = EST.map(({ id, u }) => {
     const b = document.createElement('button'); b.type = 'button'; b.style.left = (u * 100) + '%'; b.setAttribute('aria-label', 'Ir a ' + ESPACIOS[id].nombre);
     const sp = document.createElement('span'); sp.textContent = ESPACIOS[id].nombre; b.appendChild(sp); $('#progreso-paradas').appendChild(b);
-    b.addEventListener('click', () => { cerrarServicio(true); cerrarHoja(true); aEtiqueta(id, 0.6 + Math.abs(u - prog.p) * 3); });
+    b.addEventListener('click', () => aEtiqueta(id));
     return { b, u };
   });
-  $('#entrar').addEventListener('click', () => aEtiqueta('diagnostico', 1.8));
+  $('#entrar').addEventListener('click', () => aEtiqueta('diagnostico'));
   irEnCasa = (id) => {
     const m = { inicio: 'entrada', diagnostico: 'diagnostico', contacto: 'terraza' }[id];
-    if (m) { cerrarServicio(true); cerrarHoja(true); aEtiqueta(m, 1.2); } else abrirHoja(id);
+    if (m) aEtiqueta(m); else abrirHoja(id);
   };
 
   // elegir un objeto: la cámara se acerca, el objeto gana protagonismo y aparece su explicación; al cerrar, se vuelve al mismo punto
@@ -1046,7 +1112,7 @@ async function arrancaModoCasa() {
   };
   abrirServicio = (id) => {
     if (servicioAbierto) return; servicioAbierto = true; html.classList.add('enfoque');
-    E.focoId = id; gsap.to(E, { foco: 1, duration: reduce ? 0.01 : 1.25, ease: 'power3.inOut' });
+    E.focoId = id; gsap.to(E, { foco: 1, duration: reduce ? 0.01 : 1.05, ease: 'power3.inOut' });
     gsap.to('#rotulos', { autoAlpha: 0, duration: 0.3 });
     if (id === 'contacto') { setTimeout(() => abrirHoja('contacto'), reduce ? 0 : 700); return; }
     llenaPanel(id); panelS.classList.add('abierto'); panelS.setAttribute('aria-hidden', 'false');
@@ -1055,7 +1121,7 @@ async function arrancaModoCasa() {
   };
   cerrarServicio = (rapido) => {
     if (!servicioAbierto) return; servicioAbierto = false;
-    gsap.to(E, { foco: 0, duration: reduce || rapido ? 0.01 : 1.0, ease: 'power3.inOut', onComplete: () => { E.focoId = null; } });
+    gsap.to(E, { foco: 0, duration: reduce || rapido ? 0.01 : 0.85, ease: 'power2.inOut', onComplete: () => { E.focoId = null; } });
     gsap.to('#rotulos', { autoAlpha: 1, duration: 0.5, delay: rapido ? 0 : 0.5 });
     panelS.classList.remove('abierto'); panelS.setAttribute('aria-hidden', 'true');
     if (!enHoja) html.classList.remove('enfoque');
@@ -1067,7 +1133,6 @@ async function arrancaModoCasa() {
   const botonObj = $('#objeto-boton');
   botonObj.addEventListener('click', () => { if (botonObj.dataset.id) abrirServicio(botonObj.dataset.id); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (enHoja) cerrarHoja(); else cerrarServicio(); } });
-  addEventListener('wheel', () => { if (servicioAbierto && !enHoja) cerrarServicio(); }, { passive: true });
 
   // cursor propio, imán suave en los botones y la mano que mueve la mirada
   const cur = $('#cursor'), m = { x: ANCHO() / 2, y: ALTO() / 2 }, cs = { x: m.x, y: m.y };
@@ -1109,7 +1174,7 @@ async function arrancaModoCasa() {
     if (o) { botonObj.dataset.id = o.id; botonObj.setAttribute('aria-label', nombreItem(o.id) + ': ver de cerca'); botonObj.style.transform = `translate3d(${(o.x - o.r).toFixed(1)}px,${(o.y - o.r).toFixed(1)}px,0)`; botonObj.style.width = botonObj.style.height = (o.r * 2).toFixed(1) + 'px'; }
   });
 
-  if (prueba && q.get('p')) { tl.scrollTrigger.disable(false); tl.progress(+q.get('p')); E.vela = 0; gsap.set([...lineas('#portada'), '.portada-ceja', '#entrar', '#desliza'], { autoAlpha: +q.get('p') < 0.02 ? 1 : 0, yPercent: 0 }); gsap.set('#progreso', { autoAlpha: 1 }); if (q.get('foco')) abrirServicio(q.get('foco')); return true; }
+  if (prueba && q.get('p')) { tl.progress(+q.get('p')); nav.i = cercano(+q.get('p')); E.vela = 0; gsap.set([...lineas('#portada'), '.portada-ceja', '#entrar', '#desliza'], { autoAlpha: +q.get('p') < 0.02 ? 1 : 0, yPercent: 0 }); gsap.set('#progreso', { autoAlpha: 1 }); if (q.get('foco')) abrirServicio(q.get('foco')); return true; }
 
   // entrada: la escena aparece desde el crema y el titular sube línea por línea
   await new Promise((ok) => { const mira = () => (pre.classList.contains('fuera') ? ok() : requestAnimationFrame(mira)); mira(); });

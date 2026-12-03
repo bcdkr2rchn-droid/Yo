@@ -4,7 +4,11 @@ Sitio de una sola página para casanucleo.com. La casa no es el fondo de la pág
 
 ## El recorrido (`casa.js`)
 
-Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpad, el teclado o deslizando:
+Un solo canvas WebGL y un único espacio 3D. Se recorre por pasos: cada gesto de rueda o trackpad, cada deslizamiento
+(arriba o hacia la izquierda = adelante) y cada flecha del teclado lleva al espacio siguiente con un movimiento de cámara
+de ~1 s; al deslizar, la cámara sigue al dedo y al soltar llega sola. Funciona igual con la ficha de un objeto abierta
+(la cierra y sigue). La página no se desplaza: en el iPhone la barra de Safari no aparece y desaparece a mitad del
+movimiento, que era lo que redimensionaba la escena y la trababa.
 
 | Espacio | Lugar | Objeto (hecho a mano en `objetos.js`) y su animación |
 | --- | --- | --- |
@@ -70,12 +74,12 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
 - `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
   y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP (las
   escenas que aún no tienen sala se guardan para las siguientes).
-- `assets/lib/` — three r160 (módulo, con GLTFLoader) y GSAP 3.13 (ScrollTrigger, ScrollToPlugin).
+- `assets/lib/` — three r160 (módulo, con GLTFLoader) y GSAP 3.13 (el recorrido ya no usa ScrollTrigger ni ScrollToPlugin).
 - `herramientas/` — `profundidad.py` y `capas.py`, para separar nuevas fotos en capas (necesitan los modelos ONNX
   `onnx-community/depth-anything-v2-base` y `Carve/LaMa-ONNX`, que no se guardan en el repositorio).
 
 Con «reducir movimiento»
-no hay flotación, ni balanceo de hojas, ni suavizado del desplazamiento.
+no hay flotación, ni balanceo de hojas, y los pasos entre espacios son inmediatos.
 
 ## Publicar en Netlify
 
