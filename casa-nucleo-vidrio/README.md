@@ -24,7 +24,9 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
 - Los cristales de los modelos refractan en pantalla lo que hay detrás (se ve la arquitectura a través de ellos).
 - La información se abre solo al elegir un objeto, sin cajas: el texto aparece sobre la escena (número, titular
   editorial, párrafo y acciones) y cada punto de la lista queda anclado a una pieza del objeto con una línea fina que la
-  sigue mientras se mueve (en el celular, números sobre el objeto y la lista numerada abajo). Al cerrar, se sigue desde
+  sigue mientras se mueve (en el celular, números sobre el objeto y la lista numerada abajo). Una sombra suave detrás de
+  la columna de notas las hace legibles sobre la pared clara. Si el objeto elegido no cabe entre la ficha y las notas, la
+  cámara se aleja y se corre lo justo (en el celular, lo mismo sobre la ficha). Al cerrar, se sigue desde
   el mismo punto. «Ver más» abre un panel a sangre en el borde derecho con la escena velada detrás; el menú ocupa toda
   la pantalla con los lugares en tipografía grande. «Ver todo en texto» está en el menú. La línea de avance lleva
   directo a cualquier espacio.

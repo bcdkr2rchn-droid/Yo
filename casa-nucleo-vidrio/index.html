@@ -340,12 +340,15 @@ html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja t
 /* anotaciones: un punto en la pieza del objeto, una línea fina con codo y el texto; siguen al objeto en cada cuadro */
 .anotaciones{position:absolute;inset:0;pointer-events:none;z-index:1}
 .anotaciones svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* sombra suave detrás de la columna de notas: legibles sobre la pared clara sin poner una caja */
+.anotaciones::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--arx,300px) var(--ary,320px) at var(--ax,80%) var(--ay,50%),rgba(26,13,7,.5),rgba(26,13,7,.26) 52%,rgba(26,13,7,0));opacity:0;transition:opacity .9s var(--curva)}
+.anotaciones.ver:not(.numeros)::before{opacity:1;transition-delay:.3s}
 .anotaciones path{fill:none;stroke:rgba(233,220,192,.78);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s var(--curva)}
 .anotaciones.ver path{stroke-dashoffset:0;transition-delay:calc(.15s + var(--i) * .16s)}
 .anot-punto{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--papel);box-shadow:0 0 0 4px rgba(233,220,192,.22),0 0 18px rgba(255,236,200,.7);transform:scale(0);transition:transform .5s var(--curva)}
 .anotaciones.ver .anot-punto{transform:scale(1);transition-delay:calc(var(--i) * .16s)}
 .anot-punto::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(233,220,192,.55);animation:late 2.4s ease-out infinite}
-.anot{position:absolute;left:0;top:0;width:var(--w,260px);display:flex;gap:12px;align-items:baseline;color:var(--papel);font:400 14px/1.45 var(--sans);text-shadow:0 1px 14px rgba(30,12,6,.55);opacity:0;transition:opacity .5s var(--curva)}
+.anot{position:absolute;left:0;top:0;width:var(--w,260px);display:flex;gap:12px;align-items:baseline;color:#FBF6EC;font:500 14px/1.45 var(--sans);text-shadow:0 1px 3px rgba(30,12,6,.35),0 1px 16px rgba(30,12,6,.5);opacity:0;transition:opacity .5s var(--curva)}
 .anot.izq{flex-direction:row-reverse;text-align:right}
 .anot b{flex:none;font:italic 500 20px/1 var(--serif);font-variant-numeric:lining-nums;color:#E9CB95}
 .anot span{clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--curva)}
@@ -353,7 +356,8 @@ html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja t
 .anotaciones.ver .anot{opacity:1;transition-delay:calc(.55s + var(--i) * .16s)}
 .anotaciones.ver .anot span{clip-path:inset(-20% -2% -20% -2%);transition-delay:calc(.6s + var(--i) * .16s)}
 .anotaciones.numeros .anot span{display:none}
-.anotaciones.numeros .anot b{font-size:17px}
+.anotaciones.numeros .anot{width:28px;height:28px;gap:0;justify-content:center;align-items:center;border-radius:50%;background:rgba(30,16,10,.46);box-shadow:inset 0 0 0 1px rgba(233,203,149,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:none}
+.anotaciones.numeros .anot b{font-size:14px;line-height:1}
 .acciones-c{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .boton-c{position:relative;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;border:0;font:500 14px/1 var(--sans);letter-spacing:.02em;color:var(--hondo);background:var(--papel);transition:transform .5s var(--curva),background .4s}
 .boton-c.claro{background:rgba(255,255,255,.1);color:var(--papel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
@@ -964,6 +968,7 @@ async function arrancaModoCasa() {
   const panelS = $('#panel-servicio');
   const dos = (i) => String(i + 1).padStart(2, '0');
   const capaAnot = $('#anotaciones'), lineasAnot = $('#anot-lineas');
+  let sombraAnot = '';
   let anots = [];
   const llenaPanel = (id) => {
     const d = ESPACIOS[id], o = OBRAS_T[id];
@@ -1006,10 +1011,10 @@ async function arrancaModoCasa() {
     if (vert) {
       anots.forEach((a, i) => {
         const p = fo.anclas[i], dx = p.x - fo.x, dy = p.y - fo.y, n = Math.hypot(dx, dy) || 1;
-        const ux = dx / n, uy = dy / n, lx = Math.min(W - 34, Math.max(34, p.x + ux * 30)), ly = Math.min(H - 40, Math.max(80, p.y + uy * 30));
+        const ux = dx / n, uy = dy / n, lx = Math.min(W - 20, Math.max(20, p.x + ux * 36)), ly = Math.min(H - 40, Math.max(80, p.y + uy * 36));
         a.punto.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
         a.t.classList.remove('izq'); a.t.style.setProperty('--w', 'auto');
-        a.t.style.transform = `translate3d(${(lx + (ux < 0 ? -26 : 4)).toFixed(1)}px,${(ly - 10).toFixed(1)}px,0)`;
+        a.t.style.transform = `translate3d(${(lx - 14).toFixed(1)}px,${(ly - 14).toFixed(1)}px,0)`;
         a.l.setAttribute('d', `M${p.x.toFixed(1)},${p.y.toFixed(1)}L${lx.toFixed(1)},${ly.toFixed(1)}`);
       });
       return;
@@ -1027,6 +1032,10 @@ async function arrancaModoCasa() {
     const sobra = ys[ys.length - 1] - (H - 110); if (sobra > 0) for (let i = 0; i < ys.length; i++) ys[i] -= sobra;
     for (let i = ys.length - 2; i >= 0; i--) ys[i] = Math.min(ys[i], ys[i + 1] - sep);
     if (ys[0] < 110) { const d = 110 - ys[0]; for (let i = 0; i < ys.length; i++) ys[i] += d; }
+    const cx = lado > 0 ? lx + 12 + ancho / 2 : lx - 12 - ancho / 2, y0 = ys[0], y1 = ys[ys.length - 1];
+    const r8 = (v) => Math.round(v / 8) * 8;   // en pasos de 8 px: la sombra no se repinta en cada cuadro
+    const sombra = `--ax:${r8(cx)}px;--ay:${r8((y0 + y1) / 2 + 8)}px;--arx:${r8(ancho / 2 + 150)}px;--ary:${r8((y1 - y0) / 2 + 170)}px`;
+    if (sombra !== sombraAnot) { capaAnot.style.cssText = sombra; sombraAnot = sombra; }
     anots.forEach((a, i) => {
       const p = pts[i], ly = ys[i], ex = lx - lado * 30;
       a.punto.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
