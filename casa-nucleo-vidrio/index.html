@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/cormorant-garamond-recta.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/montserrat-recta.woff2" crossorigin>
-<script type="importmap">{ "imports": { "three": "./assets/lib/three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./assets/lib/three.module.min.js", "three/addons/": "./assets/lib/jsm/" } }</script>
 <noscript><style>.precarga,.avance,.pista,#gl{display:none!important}html{overflow:auto!important}.tarjeta{opacity:1!important;position:relative!important;transform:none!important;pointer-events:auto!important}</style></noscript>
 <style>
 /* VOICE occasion: un lugar sereno y lujoso, no una página
@@ -247,7 +247,7 @@ html.casa #gl{touch-action:pan-y}
 html.casa,html.casa body{overflow:auto;height:auto;overscroll-behavior:none}
 html.casa body{background:#2a1d16}
 html.casa.raton body{cursor:none}
-html.casa .recorrido-alto{display:block;height:calc(var(--vh)*520)}
+html.casa .recorrido-alto{display:block;height:1220vh}
 html.casa .casa-ui{display:block}
 html.casa .avance,html.casa .pista,html.casa #hilo,html.casa .velo,html.casa #objetos{display:none}
 html.casa #tarjetas{visibility:hidden;pointer-events:none}
@@ -288,6 +288,8 @@ html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja t
 /* el objeto: zona que se puede elegir (también con teclado) y su etiqueta */
 .objeto-boton{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;border:0;background:none;padding:0;opacity:0;pointer-events:none}
 .objeto-boton.activo{pointer-events:auto}
+.rotulo-boton{pointer-events:auto;margin-top:22px}
+#rotulos,#rotulos>*{pointer-events:none}
 .objeto-boton:focus-visible{opacity:1;outline:1px solid var(--oro-claro);outline-offset:6px}
 .etiqueta-c{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;padding:11px 18px 11px 13px;border-radius:999px;font:500 13px/1 var(--sans);letter-spacing:.06em;color:var(--papel);white-space:nowrap;opacity:0;transform:translate3d(0,0,0);text-shadow:0 1px 8px rgba(30,12,6,.4);
   background:linear-gradient(135deg,rgba(60,32,18,.42),rgba(60,32,18,.22));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 12px 30px -16px rgba(30,12,6,.6);transition:opacity .4s var(--curva)}
@@ -296,7 +298,7 @@ html.casa.raton .hoja input,html.casa.raton .hoja select,html.casa.raton .hoja t
 /* cristal líquido: panel del servicio */
 .vidrio-panel{position:absolute;left:clamp(40px,calc(var(--vw)*5.2),120px);top:50%;width:min(440px,calc(var(--vw)*34));padding:30px 32px 28px;border-radius:28px;color:var(--papel);pointer-events:auto;
   background:linear-gradient(160deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.12) 100%);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5) brightness(.92);backdrop-filter:blur(22px) saturate(1.5) brightness(.92);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4) brightness(.86);backdrop-filter:blur(10px) saturate(1.4) brightness(.86);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.16),0 40px 80px -40px rgba(30,10,4,.7);
   opacity:0;visibility:hidden;transform:translate3d(-24px,-50%,0);transition:opacity .6s var(--curva),transform .9s var(--curva),visibility 0s .9s}
 .vidrio-panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 20% -10%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);mix-blend-mode:screen}
@@ -653,29 +655,19 @@ html.lectura .tarjeta{border-radius:0;border-bottom:1px solid rgba(217,183,126,.
     <button class="entrar magnetico" id="entrar" type="button"><span class="entrar-aro" aria-hidden="true"></span><span>Entrar</span></button>
   </section>
   <p class="desliza" id="desliza" aria-hidden="true">Desliza para entrar</p>
-  <section class="rotulo rotulo-galeria" id="rotulo-galeria" aria-hidden="true">
-    <p class="ceja-c">La casa</p>
-    <h2 class="titular-m"><span class="linea"><span>Seis espacios,</span></span><span class="linea"><em><span>seis capacidades</span></em></span></h2>
-  </section>
-  <section class="rotulo rotulo-servicio" id="rotulo-diag" aria-labelledby="rd-t">
-    <p class="ceja-c"><span class="linea"><span>01 · Cliente Invisible</span></span></p>
-    <h2 class="titular-g" id="rd-t"><span class="linea"><span>Diagnóstico</span></span></h2>
-    <p class="lema-c"><span class="linea"><span>Descubre por qué se te van los clientes</span></span></p>
-    <p class="pista-c"><span class="linea"><span>Acércate a la lupa</span></span></p>
-  </section>
-  <button class="objeto-boton" id="objeto-diag" type="button" aria-label="Diagnóstico empresarial: ver de cerca" tabindex="-1"></button>
-  <div class="etiqueta-c" id="etiqueta" aria-hidden="true"><i></i><span>01</span><b>Diagnóstico empresarial</b></div>
-  <aside class="vidrio-panel" id="panel-diag" aria-labelledby="pd-t" aria-hidden="true">
-    <button class="cerrar-c" type="button" data-cerrar aria-label="Cerrar y volver al recorrido">×</button>
-    <p class="ceja-c">01 · Diagnóstico empresarial</p>
-    <h3 id="pd-t">Descubre por qué <em>se te van los clientes</em></h3>
-    <p>Llegamos a tu negocio como cualquier cliente y te entregamos por escrito dónde avanza la venta y dónde se enfría.</p>
-    <ul><li>Escribimos y cotizamos por los canales que usa tu cliente</li><li>Cronometramos cuánto tardan en contestar</li><li>Te lo contamos en privado: llega como hallazgo, nunca como regaño</li></ul>
-    <div class="acciones-c"><button class="boton-c magnetico" type="button" data-hoja="contacto" data-paquete="Paquete 1 · Cliente Invisible">Solicitar diagnóstico</button><button class="boton-c claro magnetico" type="button" data-hoja="diagnostico">Ver más</button></div>
+  <div id="rotulos"></div>
+  <button class="objeto-boton" id="objeto-boton" type="button" tabindex="-1"></button>
+  <div class="etiqueta-c" id="etiqueta" aria-hidden="true"><i></i><span id="etiqueta-n"></span><b id="etiqueta-t"></b></div>
+  <aside class="vidrio-panel" id="panel-servicio" aria-labelledby="ps-t" aria-hidden="true">
+    <button class="cerrar-c" type="button" data-cerrar aria-label="Cerrar y seguir el recorrido">×</button>
+    <p class="ceja-c" id="ps-ceja"></p>
+    <h3 id="ps-t"></h3>
+    <p id="ps-texto"></p>
+    <ul id="ps-lista"></ul>
+    <div class="acciones-c" id="ps-acciones"></div>
   </aside>
   <nav class="progreso" id="progreso" aria-label="Recorrido por la casa">
     <div class="progreso-linea"><i id="progreso-lleno"></i><div class="progreso-paradas" id="progreso-paradas"></div></div>
-    <button class="progreso-todo" type="button" id="ver-todo">Toda la información</button>
   </nav>
 </div>
 <aside class="hoja" id="hoja" aria-label="Vista detallada" aria-hidden="true"><button class="cerrar-c" type="button" data-cerrar-hoja aria-label="Cerrar la vista detallada">×</button><div id="hoja-cuerpo"></div></aside>
@@ -791,7 +783,7 @@ forma.addEventListener('submit', async (e) => {
 // ---------- la casa navegable (ordenador) ----------
 // vista detallada: la tarjeta completa (con su formulario y sus botones) se muda a una hoja de cristal y vuelve al cerrar
 const hoja = $('#hoja'), hojaCuerpo = $('#hoja-cuerpo'); let enHoja = null;
-function abrirHoja(id) {
+let abrirHoja = (id) => {
   const t = $(`.tarjeta[data-estacion="${id}"]`); if (!t) return;
   cerrarHoja(true);
   enHoja = { t, sig: t.nextSibling, padre: t.parentNode };
@@ -799,86 +791,136 @@ function abrirHoja(id) {
   hoja.classList.add('abierta'); hoja.setAttribute('aria-hidden', 'false'); hoja.scrollTop = 0;
   html.classList.add('enfoque');
   setTimeout(() => hoja.querySelector('[data-cerrar-hoja]').focus({ preventScroll: true }), 60);
-}
-function cerrarHoja(rapido) {
+};
+let cerrarHoja = (rapido) => {
   if (!enHoja) return;
   const { t, sig, padre } = enHoja; enHoja = null;
   hoja.classList.remove('abierta'); hoja.setAttribute('aria-hidden', 'true');
   const devuelve = () => { if (t.parentNode === hojaCuerpo) { padre.insertBefore(t, sig); t.classList.remove('visible'); } };
   if (rapido) devuelve(); else setTimeout(devuelve, 900);
   if (!servicioAbierto) html.classList.remove('enfoque');
-}
+};
 hoja.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar-hoja]')) cerrarHoja(); });
 let abrirServicio = () => {}, cerrarServicio = () => {}, irEnCasa = () => {};
 const cargaScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+
+// cada espacio de la casa: su rótulo (texto en el espacio) y, si tiene objeto, la explicación que se abre al elegirlo
+const ESPACIOS = {
+  entrada: { nombre: 'Entrada' },
+  diagnostico: { nombre: 'Diagnóstico', n: '01', ceja: '01 · Diagnóstico empresarial', titulo: 'Diagnóstico', lema: 'Descubre por qué se te van los clientes', pista: 'Acércate a la lupa',
+    panel: { titulo: 'Descubre por qué <em>se te van los clientes</em>', texto: 'Llegamos a tu negocio como cualquier cliente y te entregamos por escrito dónde avanza la venta y dónde se enfría.', lista: ['Escribimos y cotizamos por los canales que usa tu cliente', 'Cronometramos cuánto tardan en contestar', 'Te lo contamos en privado: llega como hallazgo, nunca como regaño'], pide: 'Solicitar diagnóstico', paquete: 'Paquete 1 · Cliente Invisible', tarjeta: 'diagnostico' } },
+  estrategia: { nombre: 'Estrategia', n: '02', ceja: '02 · Estrategia de negocio', titulo: 'Estrategia', lema: 'Qué corregir primero, y cómo', pista: 'Acércate a la brújula',
+    panel: { titulo: 'Qué corregir primero, <em>y cómo</em>', texto: 'Cada falla con su corrección, en orden de urgencia, y guiones para quien atiende.', lista: ['Cada hallazgo, convertido en una instrucción clara', 'Todo ordenado por urgencia y costo', 'Guiones y respuestas para quien atiende'], pide: 'Solicitar plan', paquete: 'Paquete 2 · Cimientos', tarjeta: 'plan' } },
+  branding: { nombre: 'Branding', n: '03', ceja: '03 · Branding e identidad visual', titulo: 'Branding', lema: 'Una imagen a la altura de lo que vendes', pista: 'Acércate al muestrario',
+    panel: { titulo: 'Una imagen a la altura <em>de lo que vendes</em>', texto: 'Logotipo, colores, tipografías y la forma en que tu negocio se ve y habla. Se reconoce igual en tu local, en tu página y en tus redes.', lista: ['Logotipo, paleta de colores y tipografías', 'Tono: cómo habla tu negocio', 'Manual de marca, para usarla siempre igual'], pide: 'Quiero mi marca', paquete: 'Marca', tarjeta: 'marca' } },
+  web: { nombre: 'Web', n: '04', ceja: '04 · Diseño y desarrollo web', titulo: 'Página web', lema: 'Atiende aunque ya cerraste', pista: 'Acércate a la pantalla',
+    panel: { titulo: 'Atiende aunque <em>ya cerraste</em>', texto: 'Tu página es tu aparador en internet: si falla, quien ya te buscaba se va sin escribirte. La corregimos o la hacemos nueva, y te la entregamos publicada.', lista: ['Cómoda en el celular y en la computadora', 'Botones que funcionan: reservar, cotizar o escribirte', 'Manual para que cambies textos, fotos y precios'], pide: 'Quiero mi página', paquete: 'Página web', tarjeta: 'web' } },
+  seo: { nombre: 'SEO', n: '05', ceja: '05 · Posicionamiento SEO', titulo: 'Google y mapas', lema: 'Que te encuentren cuando te buscan', pista: 'Acércate a los binoculares',
+    panel: { titulo: 'Que te encuentren <em>cuando te buscan</em>', texto: 'Tu página, tu ficha de negocio y tu contenido, listos para buscadores y mapas. Te damos claridad, no promesas: qué hicimos, qué medimos y qué cambió.', lista: ['Revisamos cómo apareces hoy', 'Tu ficha en mapas, al día', 'Contenido que responde dudas'], pide: 'Quiero que me encuentren', paquete: 'Google y mapas (SEO)', tarjeta: 'mapa' } },
+  marketing: { nombre: 'Marketing', n: '06', ceja: '06 · Marketing digital', titulo: 'Redes y anuncios', lema: 'Publicidad que llega a quien te interesa', pista: 'Acércate al megáfono',
+    panel: { titulo: 'Publicidad que llega <em>a quien te interesa</em>', texto: 'Redes y campañas con un propósito claro, y un reporte de lo que trae cada una.', lista: ['Qué publicar y para quién', 'Campañas en redes y buscadores', 'Reporte de cada campaña: qué consultas trae'], pide: 'Quiero anunciarme', paquete: 'Redes y anuncios', tarjeta: 'anuncios' } },
+  galeria: { nombre: 'Galería', n: '07', ceja: '07 · Galería', titulo: 'Trabajos', lema: 'Escenas y dirección de arte de casanucleo.com', pista: 'Acércate a una obra' },
+  terraza: { nombre: 'Contacto', n: '08', ceja: '08 · Terraza', titulo: 'Conversemos', lema: 'Cuéntanos de tu negocio: primero conversamos', pista: 'Toca el CN para escribirnos', boton: 'Agenda tu videollamada' },
+};
+const OBRAS_T = {
+  'obra-brujula': { titulo: 'La brújula', texto: 'Escena creada por Casa Núcleo para su propio sitio, casanucleo.com: dirección de arte, materiales y luz.' },
+  'obra-conversacion': { titulo: 'La conversación', texto: 'Escena creada por Casa Núcleo para casanucleo.com, con la misma paleta de travertino, granate y oliva.' },
+  'obra-web': { titulo: 'La página', texto: 'Escena creada por Casa Núcleo para casanucleo.com: interfaces de cristal sobre la terraza.' },
+  'obra-esencia': { titulo: 'La esencia', texto: 'Escena creada por Casa Núcleo para casanucleo.com, frente al mar al atardecer.' },
+};
+const nombreItem = (id) => (ESPACIOS[id] ? `${ESPACIOS[id].n} · ${ESPACIOS[id].panel ? ESPACIOS[id].panel.titulo.replace(/<[^>]+>/g, '') : ESPACIOS[id].titulo}` : OBRAS_T[id] ? OBRAS_T[id].titulo : id === 'contacto' ? 'Conversemos' : id);
 
 async function arrancaModoCasa() {
   const [{ arrancaCasa }] = await Promise.all([import('./casa.js'), cargaScript('assets/lib/gsap/gsap.min.js')]);
   await cargaScript('assets/lib/gsap/ScrollTrigger.min.js'); await cargaScript('assets/lib/gsap/ScrollToPlugin.min.js');
   const gsap = window.gsap, ST = window.ScrollTrigger; gsap.registerPlugin(ST, window.ScrollToPlugin);
-  if (new URLSearchParams(location.search).has('prueba')) gsap.ticker.lagSmoothing(0);   // capturas en un navegador sin GPU: el tiempo real manda
+  const prueba = q.has('prueba');
+  if (prueba) gsap.ticker.lagSmoothing(0);   // capturas en un navegador sin GPU: el tiempo real manda
   history.scrollRestoration = 'manual'; scrollTo(0, 0);
   C = await arrancaCasa({ canvas: $('#gl'), reduce, progreso: (p) => sube(p * 0.95), tam: () => ({ W: ANCHO(), H: ALTO(), escala: vistaEscritorio ? escala : 1 }) });
   if (!C) return false;
-  const E = C.estado, prog = { p: 0 };
-  const lineas = (sel) => $$(`${sel} .linea > span, ${sel} .linea > em > span`);
-  gsap.set([...lineas('#portada'), ...lineas('#rotulo-galeria'), ...lineas('#rotulo-diag')], { yPercent: 112 });
-  gsap.set(['.portada-ceja', '#entrar', '#desliza', '#progreso', '#rotulo-galeria .ceja-c'], { autoAlpha: 0 });
+  const E = C.estado, prog = { p: 0 }, EST = C.estaciones, NE = EST.length;
 
-  // el avance: un solo timeline atado al desplazamiento; la cámara y los textos se mueven juntos
+  // rótulos: el texto de cada espacio vive en el espacio (máscaras por línea), sin tarjetas
+  const caja = $('#rotulos');
+  EST.forEach(({ id }) => {
+    const d = ESPACIOS[id]; if (!d || !d.titulo) return;
+    const r = document.createElement('section'); r.className = 'rotulo rotulo-servicio'; r.id = 'rotulo-' + id; r.setAttribute('aria-label', d.titulo);
+    r.innerHTML = `<p class="ceja-c"><span class="linea"><span>${d.ceja}</span></span></p><h2 class="titular-g"><span class="linea"><span>${d.titulo}</span></span></h2>`
+      + `<p class="lema-c"><span class="linea"><span>${d.lema}</span></span></p><p class="pista-c"><span class="linea"><span>${d.pista}</span></span></p>`
+      + (d.boton ? `<p class="linea"><span><button class="boton-c magnetico rotulo-boton" type="button" data-hoja="contacto">${d.boton}</button></span></p>` : '');
+    caja.appendChild(r);
+  });
+  const lineas = (sel) => $$(`${sel} .linea > span, ${sel} .linea > em > span`);
+  gsap.set([...lineas('#portada'), ...lineas('#rotulos')], { yPercent: 115 });
+  gsap.set(['.portada-ceja', '#entrar', '#desliza', '#progreso'], { autoAlpha: 0 });
+
+  // un solo timeline atado al desplazamiento: cámara y textos se mueven juntos; responde rápido (poca inercia)
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-    trigger: '#recorrido', start: 'top top', end: 'bottom bottom', scrub: reduce ? true : 1.2,
-    snap: reduce ? false : { snapTo: (v) => (v < 0.1 ? 0 : v > 0.9 ? 1 : v), duration: { min: 0.4, max: 1.4 }, delay: 0.25, ease: 'power2.inOut' },
+    trigger: '#recorrido', start: 'top top', end: 'bottom bottom', scrub: reduce ? true : 0.5,
+    snap: reduce ? false : { snapTo: 'labelsDirectional', duration: { min: 0.3, max: 0.8 }, delay: 0.12, ease: 'power2.inOut' },
   } });
   tl.to(prog, { p: 1, duration: 1 }, 0)
-    .fromTo(lineas('#portada'), { yPercent: 0, autoAlpha: 1 }, { yPercent: -125, autoAlpha: 0, stagger: 0.008, duration: 0.07, ease: 'power2.in', immediateRender: false }, 0.012)
-    .fromTo(['.portada-ceja', '#entrar', '#desliza'], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.04, immediateRender: false }, 0)
-    .fromTo(lineas('#rotulo-galeria'), { yPercent: 112, autoAlpha: 1 }, { yPercent: 0, autoAlpha: 1, stagger: 0.012, duration: 0.07, ease: 'power3.out', immediateRender: false }, 0.28)
-    .fromTo('#rotulo-galeria .ceja-c', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, immediateRender: false }, 0.28)
-    .to(lineas('#rotulo-galeria'), { yPercent: -125, autoAlpha: 0, stagger: 0.008, duration: 0.06, ease: 'power2.in' }, 0.5)
-    .to('#rotulo-galeria .ceja-c', { autoAlpha: 0, duration: 0.04 }, 0.52)
-    .fromTo(lineas('#rotulo-diag'), { yPercent: 112 }, { yPercent: 0, stagger: 0.014, duration: 0.08, ease: 'power3.out', immediateRender: false }, 0.86)
-    .addLabel('entrada', 0).addLabel('galeria', 0.42).addLabel('diagnostico', 1);
-  if (new URLSearchParams(location.search).has('prueba')) window.__casa = { tl, E, gsap };   // solo para las grabaciones de prueba
-  const aEtiqueta = (l, dur = 2.4) => gsap.to(window, { scrollTo: tl.scrollTrigger.labelToScroll(l), duration: reduce ? 0 : dur, ease: 'power2.inOut' });
+    .fromTo(lineas('#portada'), { yPercent: 0, autoAlpha: 1 }, { yPercent: -125, autoAlpha: 0, stagger: 0.003, duration: 0.03, ease: 'power2.in', immediateRender: false }, 0.004)
+    .fromTo(['.portada-ceja', '#entrar', '#desliza'], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.02, immediateRender: false }, 0);
+  const paso = 1 / (NE - 1);
+  EST.forEach(({ id, u }) => {
+    tl.addLabel(id, u);
+    if (!$('#rotulo-' + id)) return;
+    const l = lineas('#rotulo-' + id), entra = Math.max(0, u - paso * 0.32), sale = u + paso * 0.22;
+    tl.fromTo(l, { yPercent: 115, autoAlpha: 1 }, { yPercent: 0, autoAlpha: 1, stagger: paso * 0.03, duration: paso * 0.2, ease: 'power3.out', immediateRender: false }, entra);
+    if (u < 1) tl.to(l, { yPercent: -125, autoAlpha: 0, stagger: paso * 0.02, duration: paso * 0.16, ease: 'power2.in' }, sale);
+  });
+  if (prueba) window.__casa = { tl, E, gsap };
+  const aEtiqueta = (l, dur = 1.6) => gsap.to(window, { scrollTo: tl.scrollTrigger.labelToScroll(l), duration: reduce ? 0 : dur, ease: 'power2.inOut' });
 
-  // línea de avance por la casa
-  const PAR = [['entrada', 'Entrada', 0], ['galeria', 'Galería', 0.42], ['diagnostico', 'Diagnóstico', 1]];
-  const marcasC = PAR.map(([id, nombre, u]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.style.left = (u * 100) + '%'; b.setAttribute('aria-label', 'Ir a ' + nombre);
-    const sp = document.createElement('span'); sp.textContent = nombre; b.appendChild(sp); $('#progreso-paradas').appendChild(b);
-    b.addEventListener('click', () => { cerrarServicio(); aEtiqueta(id); });
+  // línea de avance: todos los espacios, con acceso directo
+  const marcasC = EST.map(({ id, u }) => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.left = (u * 100) + '%'; b.setAttribute('aria-label', 'Ir a ' + ESPACIOS[id].nombre);
+    const sp = document.createElement('span'); sp.textContent = ESPACIOS[id].nombre; b.appendChild(sp); $('#progreso-paradas').appendChild(b);
+    b.addEventListener('click', () => { cerrarServicio(true); cerrarHoja(true); aEtiqueta(id, 0.6 + Math.abs(u - prog.p) * 3); });
     return { b, u };
   });
-  $('#ver-todo').addEventListener('click', () => lectura(true));
-  $('#entrar').addEventListener('click', () => aEtiqueta('diagnostico', 4.2));
+  $('#entrar').addEventListener('click', () => aEtiqueta('diagnostico', 1.8));
   irEnCasa = (id) => {
-    if (id === 'inicio') { cerrarServicio(); cerrarHoja(); aEtiqueta('entrada'); }
-    else if (id === 'diagnostico') { cerrarHoja(); aEtiqueta('diagnostico'); }
-    else abrirHoja(id);
+    const m = { inicio: 'entrada', diagnostico: 'diagnostico', contacto: 'terraza' }[id];
+    if (m) { cerrarServicio(true); cerrarHoja(true); aEtiqueta(m, 1.2); } else abrirHoja(id);
   };
 
-  // el objeto del servicio: se acerca, gana protagonismo y aparece su explicación
-  const panelD = $('#panel-diag'), rotD = $('#rotulo-diag');
-  abrirServicio = () => {
+  // elegir un objeto: la cámara se acerca, el objeto gana protagonismo y aparece su explicación; al cerrar, se vuelve al mismo punto
+  const panelS = $('#panel-servicio');
+  const llenaPanel = (id) => {
+    const d = ESPACIOS[id], o = OBRAS_T[id];
+    $('#ps-ceja').textContent = d ? d.ceja : '07 · Galería';
+    $('#ps-t').innerHTML = d ? d.panel.titulo : o.titulo;
+    $('#ps-texto').textContent = d ? d.panel.texto : o.texto;
+    $('#ps-lista').innerHTML = d ? d.panel.lista.map((x) => `<li>${x}</li>`).join('') : '';
+    $('#ps-lista').hidden = !d;
+    $('#ps-acciones').innerHTML = d
+      ? `<button class="boton-c magnetico" type="button" data-hoja="contacto" data-paquete="${d.panel.paquete}">${d.panel.pide}</button><button class="boton-c claro magnetico" type="button" data-hoja="${d.panel.tarjeta}">Ver más</button>`
+      : `<button class="boton-c magnetico" type="button" data-hoja="contacto">Quiero algo así para mi marca</button><a class="boton-c claro" href="https://casanucleo.com/" target="_blank" rel="noopener">Ver casanucleo.com</a>`;
+  };
+  abrirServicio = (id) => {
     if (servicioAbierto) return; servicioAbierto = true; html.classList.add('enfoque');
-    gsap.to(E, { foco: 1, duration: reduce ? 0.01 : 1.9, ease: 'power3.inOut' });
-    gsap.to(rotD, { autoAlpha: 0, duration: 0.35 });
-    panelD.classList.add('abierto'); panelD.setAttribute('aria-hidden', 'false');
-    setTimeout(() => panelD.querySelector('[data-cerrar]').focus({ preventScroll: true }), 950);
+    E.focoId = id; gsap.to(E, { foco: 1, duration: reduce ? 0.01 : 1.25, ease: 'power3.inOut' });
+    gsap.to('#rotulos', { autoAlpha: 0, duration: 0.3 });
+    if (id === 'contacto') { setTimeout(() => abrirHoja('contacto'), reduce ? 0 : 700); return; }
+    llenaPanel(id); panelS.classList.add('abierto'); panelS.setAttribute('aria-hidden', 'false');
+    setTimeout(() => panelS.querySelector('[data-cerrar]').focus({ preventScroll: true }), 700);
   };
   cerrarServicio = (rapido) => {
     if (!servicioAbierto) return; servicioAbierto = false;
-    gsap.to(E, { foco: 0, duration: reduce || rapido ? 0.01 : 1.6, ease: 'power3.inOut' });
-    gsap.to(rotD, { autoAlpha: 1, duration: 0.6, delay: rapido ? 0 : 0.9 });
-    panelD.classList.remove('abierto'); panelD.setAttribute('aria-hidden', 'true');
+    gsap.to(E, { foco: 0, duration: reduce || rapido ? 0.01 : 1.0, ease: 'power3.inOut', onComplete: () => { E.focoId = null; } });
+    gsap.to('#rotulos', { autoAlpha: 1, duration: 0.5, delay: rapido ? 0 : 0.5 });
+    panelS.classList.remove('abierto'); panelS.setAttribute('aria-hidden', 'true');
     if (!enHoja) html.classList.remove('enfoque');
   };
-  panelD.addEventListener('click', (e) => {
-    if (e.target.closest('[data-cerrar]')) cerrarServicio();
-    const h = e.target.closest('[data-hoja]'); if (h) abrirHoja(h.dataset.hoja);
-  });
-  const botonObj = $('#objeto-diag'); botonObj.addEventListener('click', () => abrirServicio());
+  const viejoCierra = cerrarHoja;
+  cerrarHoja = (rapido) => { const era = enHoja && enHoja.t.dataset.estacion === 'contacto' && E.focoId === 'contacto'; viejoCierra(rapido); if (era) cerrarServicio(); };
+  panelS.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]')) cerrarServicio(); });
+  document.addEventListener('click', (e) => { const h = e.target.closest('[data-hoja]'); if (h && !e.target.closest('.hoja')) abrirHoja(h.dataset.hoja); });
+  const botonObj = $('#objeto-boton');
+  botonObj.addEventListener('click', () => { if (botonObj.dataset.id) abrirServicio(botonObj.dataset.id); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (enHoja) cerrarHoja(); else cerrarServicio(); } });
   addEventListener('wheel', () => { if (servicioAbierto && !enHoja) cerrarServicio(); }, { passive: true });
 
@@ -886,19 +928,19 @@ async function arrancaModoCasa() {
   const cur = $('#cursor'), m = { x: ANCHO() / 2, y: ALTO() / 2 }, cs = { x: m.x, y: m.y };
   addEventListener('pointermove', (e) => { [m.x, m.y] = aEscena(e.clientX, e.clientY); E.mx = m.x / ANCHO() * 2 - 1; E.my = m.y / ALTO() * 2 - 1; }, { passive: true });
   document.addEventListener('pointerover', (e) => cur.classList.toggle('boton', !!e.target.closest('button,a,summary,label')));
-  $$('.magnetico').forEach((b) => {
-    b.addEventListener('pointermove', (e) => { if (reduce) return; const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.5, ease: 'power3.out' }); });
-    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }));
-  });
-  let ultimo = null;   // dónde está el objeto en pantalla (último cuadro)
+  document.addEventListener('pointermove', (e) => {
+    const b = e.target.closest && e.target.closest('.magnetico'); if (!b || reduce) return;
+    const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.28, duration: 0.45, ease: 'power3.out' });
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => { const b = e.target.closest && e.target.closest('.magnetico'); if (b && !b.contains(e.relatedTarget)) gsap.to(b, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' }); });
+  let items = [];
+  const bajo = (x, y) => items.find((o) => o.visible && (x - o.x) ** 2 + (y - o.y) ** 2 < o.r * o.r);
   document.addEventListener('click', (e) => {
     if (servicioAbierto || e.target.closest('button,a,.hoja,.vidrio-panel,.panel,.cabecera')) return;
-    const o = ultimo; if (!o || !o.visible) return;
-    const [x, y] = aEscena(e.clientX, e.clientY), dx = x - o.x, dy = y - o.y;
-    if (E.sobre > 0.5 || dx * dx + dy * dy < o.r * o.r) abrirServicio();
+    const [x, y] = aEscena(e.clientX, e.clientY), o = bajo(x, y); if (o) abrirServicio(o.id);
   });
 
-  // cada cuadro, en el mismo tick: la cámara, el 3D y todo lo que se pega a él (sin desfase entre canvas e interfaz)
+  // cada cuadro, en el mismo tick: cámara, 3D y lo que se pega a él (sin desfase entre canvas e interfaz)
   const etq = $('#etiqueta'), lleno = $('#progreso-lleno');
   let listo = 0;
   gsap.ticker.add((time, dms) => {
@@ -906,29 +948,30 @@ async function arrancaModoCasa() {
     const info = C.cuadro(time, Math.min(0.05, dms / 1000));
     if (!info) return;
     if (++listo === 3) sube(1);
+    items = info.items;
     lleno.style.setProperty('--u', prog.p.toFixed(4));
-    marcasC.forEach((k) => { k.b.classList.toggle('hecho', prog.p >= k.u - 0.01); k.b.classList.toggle('aqui', Math.abs(prog.p - k.u) < 0.06); });
-    const L2 = info.lupa, dx = m.x - L2.x, dy = m.y - L2.y; ultimo = L2;
-    const sobre = puntero && L2.visible && !servicioAbierto && !enHoja && dx * dx + dy * dy < L2.r * L2.r;
-    E.sobre = sobre ? 1 : 0;
-    cur.classList.toggle('sobre', sobre);
-    cs.x += (m.x - cs.x) * (reduce ? 1 : 0.35); cs.y += (m.y - cs.y) * (reduce ? 1 : 0.35);
+    marcasC.forEach((k) => { k.b.classList.toggle('hecho', prog.p >= k.u - 0.004); k.b.classList.toggle('aqui', Math.abs(prog.p - k.u) < 0.03); });
+    const s = puntero && !servicioAbierto && !enHoja ? bajo(m.x, m.y) : null;
+    E.sobre = s ? s.id : null;
+    cur.classList.toggle('sobre', !!s);
+    cs.x += (m.x - cs.x) * (reduce ? 1 : 0.4); cs.y += (m.y - cs.y) * (reduce ? 1 : 0.4);
     cur.style.transform = `translate3d(${cs.x.toFixed(1)}px,${cs.y.toFixed(1)}px,0)`;
-    etq.style.opacity = sobre ? 1 : 0;
-    etq.style.transform = `translate3d(${(L2.x + L2.r * 0.75).toFixed(1)}px,${(L2.y - L2.r * 0.95).toFixed(1)}px,0)`;
-    botonObj.classList.toggle('activo', L2.visible && !servicioAbierto);
-    botonObj.tabIndex = L2.visible && !servicioAbierto ? 0 : -1;
-    botonObj.style.transform = `translate3d(${(L2.x - L2.r).toFixed(1)}px,${(L2.y - L2.r).toFixed(1)}px,0)`;
-    botonObj.style.width = botonObj.style.height = (L2.r * 2).toFixed(1) + 'px';
+    etq.style.opacity = s ? 1 : 0;
+    if (s) { $('#etiqueta-t').textContent = nombreItem(s.id); $('#etiqueta-n').textContent = ''; etq.style.transform = `translate3d(${(s.x + s.r * 0.7).toFixed(1)}px,${(s.y - s.r * 0.9).toFixed(1)}px,0)`; }
+    const o = items.find((x) => x.visible) || null;
+    botonObj.classList.toggle('activo', !!o && !servicioAbierto); botonObj.tabIndex = o && !servicioAbierto ? 0 : -1;
+    if (o) { botonObj.dataset.id = o.id; botonObj.setAttribute('aria-label', nombreItem(o.id) + ': ver de cerca'); botonObj.style.transform = `translate3d(${(o.x - o.r).toFixed(1)}px,${(o.y - o.r).toFixed(1)}px,0)`; botonObj.style.width = botonObj.style.height = (o.r * 2).toFixed(1) + 'px'; }
   });
+
+  if (prueba && q.get('p')) { tl.scrollTrigger.disable(false); tl.progress(+q.get('p')); E.vela = 0; gsap.set([...lineas('#portada'), '.portada-ceja', '#entrar', '#desliza'], { autoAlpha: +q.get('p') < 0.02 ? 1 : 0, yPercent: 0 }); gsap.set('#progreso', { autoAlpha: 1 }); if (q.get('foco')) abrirServicio(q.get('foco')); return true; }
 
   // entrada: la escena aparece desde el crema y el titular sube línea por línea
   await new Promise((ok) => { const mira = () => (pre.classList.contains('fuera') ? ok() : requestAnimationFrame(mira)); mira(); });
   const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  intro.to(E, { vela: 0, duration: reduce ? 0.01 : 2.2, ease: 'power2.inOut' }, 0)
-    .to('.portada-ceja', { autoAlpha: 1, duration: 0.8 }, 0.7)
-    .to(lineas('#portada'), { yPercent: 0, duration: reduce ? 0.01 : 1.3, stagger: 0.12 }, 0.8)
-    .to(['#entrar', '#desliza', '#progreso'], { autoAlpha: 1, duration: 0.9, stagger: 0.1 }, 1.6);
+  intro.to(E, { vela: 0, duration: reduce ? 0.01 : 1.8, ease: 'power2.inOut' }, 0)
+    .to('.portada-ceja', { autoAlpha: 1, duration: 0.7 }, 0.5)
+    .to(lineas('#portada'), { yPercent: 0, duration: reduce ? 0.01 : 1.1, stagger: 0.1 }, 0.6)
+    .to(['#entrar', '#desliza', '#progreso'], { autoAlpha: 1, duration: 0.8, stagger: 0.08 }, 1.2);
   return true;
 }
 

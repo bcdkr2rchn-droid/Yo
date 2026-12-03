@@ -2,31 +2,29 @@
 
 Sitio de una sola página para casanucleo.com. La casa no es el fondo de la página: es la interfaz.
 
-## En ordenador (pantalla de 1024 px o más, con ratón o trackpad) — `casa.js`
+## El recorrido (`casa.js`)
 
-Un solo canvas WebGL y un único espacio 3D continuo que se recorre con la rueda, el trackpad o el teclado.
-Primera escena construida: **entrada → galería de arcos → Diagnóstico**.
+Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpad, el teclado o deslizando:
 
-- **Plano posterior.** Cada arco del muro abre a una fotografía de la casa reconstruida en profundidad:
-  Depth Anything V2 estimó la profundidad de cada foto, se separó lo cercano (hojas, plantas) de la arquitectura y
-  LaMa rellenó lo que quedaba detrás. Cada capa es una malla desplazada por su mapa de profundidad y proyectada desde
-  la cámara original de la foto: al moverse la cámara, lo cercano se desplaza más que lo lejano. Cada arco es un
-  portal (stencil): su foto solo se ve por él; las paredes del vano siguen los rayos de esa cámara.
-- **Plano intermedio.** El muro de arcos con su espesor real, travertino pulido que refleja (espejo plano
-  desenfocado), sol cálido con sombras de hojas reales que se mecen, una columna que barre la imagen al pasar
-  (transición por oclusión), los objetos decorativos en el piso y el objeto del servicio.
-- **Primer plano.** Hojas recortadas de las mismas fotos, muy cerca de la cámara y desenfocadas.
-- **CN de cristal** (`vidrio.js`) suspendido frente al corredor: refracta la escena y refleja el propio corredor.
-- **Cámara** en curvas 3D (Catmull-Rom) atadas al desplazamiento con GSAP ScrollTrigger (un solo timeline mueve la
-  cámara y los textos), profundidad de campo que enfoca lo importante y respuesta discreta al cursor.
-- **Interfaz** sin tarjetas grandes: titular con máscaras por línea, botón «Entrar» con imán, cursor propio, línea de
-  avance por la casa, etiqueta al pasar sobre el objeto, panel de cristal al elegirlo (la cámara se acerca y vuelve
-  al cerrar) y vista detallada con el contenido completo (incluido el formulario de contacto).
-- **Sin desfase canvas–interfaz** (el problema que estudia WebGL-Scroll-Sync de Lusion): el canvas es fijo y todo lo
-  que se pega al 3D se coloca en el mismo tick de GSAP que dibuja la escena.
+| Espacio | Lugar | Objeto (modelo GLB) y su animación |
+| --- | --- | --- |
+| Entrada | arco del corredor | CN de cristal |
+| Diagnóstico | nicho del pedestal | lupa: sale hacia quien mira y amplía lo que hay detrás |
+| Estrategia | arco del panel de vidrio | brújula: la aguja busca el cursor con inercia; los anillos giran cada uno a su ritmo |
+| Branding | mesa con la foto cenital de materiales | muestrario: se abre en abanico y separa sus capas |
+| Diseño web | arco del escritorio | computadora y teléfono: las interfaces de cristal salen de la pantalla |
+| SEO | arco del estudio | binoculares: las lentes buscan el foco y amplían lo que miran |
+| Marketing | pórtico | megáfono: ondas que se abren y anillos de cristal que viajan por el espacio |
+| Galería | muro con obras enmarcadas | trabajos propios: escenas de casanucleo.com |
+| Terraza | arcada abierta al mar al atardecer | CN de cristal: abre el formulario de contacto |
 
-El objeto del Diagnóstico es por ahora un **modelo 3D provisional** de lupa (cristal que amplía lo que hay detrás,
-metal champán y mango de travertino): las imágenes PNG de los seis servicios todavía no están en el proyecto.
+- Tres muros transversales con un arco separan las salas; la cámara los atraviesa al pasar de una a otra.
+- Cada arco del muro es un portal (stencil) hacia una foto de la casa reconstruida en profundidad (Depth Anything V2
+  + relleno LaMa); de lado, unas paredes que siguen los rayos de la cámara de la foto tapan lo que la foto no muestra.
+- Los cristales de los modelos refractan en pantalla lo que hay detrás (se ve la arquitectura a través de ellos).
+- La información se abre solo al elegir un objeto; al cerrar, se sigue desde el mismo punto. «Ver todo en texto» está
+  en el menú. La línea de avance lleva directo a cualquier espacio.
+- Sin desfase canvas–interfaz: todo lo que se pega al 3D se coloca en el mismo tick de GSAP que dibuja la escena.
 
 ## En el celular y en la vista de escritorio
 
@@ -40,12 +38,14 @@ metal champán y mango de travertino): las imágenes PNG de los seis servicios t
 
 - `index.html` — página, estilos e interfaz de ambos modos; todo el contenido comercial vive aquí (tarjetas,
   formulario de Netlify, guía, preguntas) y se lee completo en «Toda la información».
-- `casa.js` — la casa navegable.
+- `casa.js` — la casa navegable; `casa-sombreadores.js` — sus sombreadores (muros, fotos en profundidad, cristal, cielo, mar).
+- `assets/modelos/` — los seis modelos: `.glb` originales y la misma geometría en glTF con los datos dentro (`.json`), que es lo que carga la página.
+- `assets/galeria/` — escenas de casanucleo.com para la galería.
 - `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`). `nucleo.js` — puente de `THREE`.
 - `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
   y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP (las
   escenas que aún no tienen sala se guardan para las siguientes).
-- `assets/lib/` — three r160 (módulo) y GSAP 3.13 (ScrollTrigger, ScrollToPlugin).
+- `assets/lib/` — three r160 (módulo, con GLTFLoader) y GSAP 3.13 (ScrollTrigger, ScrollToPlugin).
 - `herramientas/` — `profundidad.py` y `capas.py`, para separar nuevas fotos en capas (necesitan los modelos ONNX
   `onnx-community/depth-anything-v2-base` y `Carve/LaMa-ONNX`, que no se guardan en el repositorio).
 
