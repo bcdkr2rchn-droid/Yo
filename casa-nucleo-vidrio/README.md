@@ -6,15 +6,15 @@ Sitio de una sola página para casanucleo.com. La casa no es el fondo de la pág
 
 Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpad, el teclado o deslizando:
 
-| Espacio | Lugar | Objeto (modelo GLB) y su animación |
+| Espacio | Lugar | Objeto (hecho a mano en `objetos.js`) y su animación |
 | --- | --- | --- |
 | Entrada | arco del corredor | CN de cristal |
-| Diagnóstico | nicho del pedestal | lupa: sale hacia quien mira y amplía lo que hay detrás |
-| Estrategia | arco del panel de vidrio | brújula: la aguja busca el cursor con inercia; los anillos giran cada uno a su ritmo |
-| Branding | mesa con la foto cenital de materiales | muestrario: se abre en abanico y separa sus capas |
-| Diseño web | arco del escritorio | computadora y teléfono: las interfaces de cristal salen de la pantalla |
-| SEO | arco del estudio | binoculares: las lentes buscan el foco y amplían lo que miran |
-| Marketing | pórtico | megáfono: ondas que se abren y anillos de cristal que viajan por el espacio |
+| Diagnóstico | nicho del pedestal | lupa de aro champán y mango de travertino: sale hacia quien mira y amplía lo que hay detrás |
+| Estrategia | arco del panel de vidrio | brújula armilar (esfera de travertino, aguja fina, órbitas de metal y un aro de cristal): la aguja busca el cursor con inercia; las órbitas giran cada una a su ritmo |
+| Branding | mesa con la foto cenital de materiales | muestrario de tiras finas con los materiales reales de esa foto (travertino, papeles, mármol, cristal esmerilado): se abre en abanico y separa sus capas |
+| Diseño web | arco del escritorio | monitor y teléfono finos con la portada del sitio en pantalla: los paneles de cristal esmerilado salen hacia quien mira |
+| SEO | arco del estudio | binoculares de metal cepillado y piel granate: las lentes buscan el foco y amplían lo que miran |
+| Marketing | pórtico | megáfono de latón con interior vino y empuñadura de travertino: ondas que se abren y anillos de cristal que viajan |
 | Galería | muro con obras enmarcadas | trabajos propios: escenas de casanucleo.com |
 | Terraza | arcada abierta al mar al atardecer | CN de cristal: abre el formulario de contacto |
 
@@ -42,7 +42,10 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
 - `index.html` — página, estilos e interfaz de ambos modos; todo el contenido comercial vive aquí (tarjetas,
   formulario de Netlify, guía, preguntas) y se lee completo en «Toda la información».
 - `casa.js` — la casa navegable; `casa-sombreadores.js` — sus sombreadores (muros, fotos en profundidad, cristal, cielo, mar).
-- `assets/modelos/` — los seis modelos: `.glb` originales y la misma geometría en glTF con los datos dentro (`.json`), que es lo que carga la página.
+- `objetos.js` — los seis objetos de los servicios, hechos a mano con el lenguaje de la primera lupa (metal champán fino, cristal
+  que refracta la casa, travertino). Conservan los nombres de pieza que animan `casa.js`.
+- `assets/modelos/` — los seis modelos GLB entregados (y su versión glTF `.json`). Se guardan como referencia; la página ya no los
+  carga porque su acabado de juguete chocaba con las fotos.
 - `assets/galeria/` — escenas de casanucleo.com para la galería.
 - `assets/alt/` — las mismas imágenes en JPEG (opacas) y PNG con paleta (con transparencia), para navegadores sin WebP.
 - `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`). `nucleo.js` — puente de `THREE`.

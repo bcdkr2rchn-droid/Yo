@@ -8,7 +8,7 @@
 //     profundidad (Depth Anything V2 + relleno LaMa: capa de fondo y de frente desplazadas por su mapa, proyectadas
 //     desde la cámara original de la foto). Tres muros transversales con un arco dividen el pórtico en salas: la cámara
 //     los atraviesa al pasar de una sala a otra.
-//   · los seis servicios son modelos GLB reales con nodos independientes, cada uno con su animación; sus cristales
+//   · los seis objetos de los servicios (objetos.js) tienen piezas independientes, cada una con su animación; sus cristales
 //     refractan en pantalla lo que hay detrás (se ve la arquitectura a través de ellos).
 //   · la mesa de Branding (foto cenital de materiales), la galería con trabajos propios y la terraza al atardecer.
 //   · luz de sol con sombras de hojas que se mecen, piso de travertino que refleja, profundidad de campo y el CN de cristal.
@@ -19,11 +19,11 @@
 //   const info = casa.cuadro(t, dt)                          ← en el mismo tick de GSAP: dibuja y devuelve qué hay en pantalla
 // ============================================================
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { crearVidrio } from './vidrio.js';
+import { creaObjetos } from './objetos.js';
 import {
   ARQ_V, ARQ_F, CAPA_V, CAPA_F, RECORTE_V, RECORTE_F, SOMBRA_F, PASE_V, DOF_F, FINAL_F, VIDRIO_V, VIDRIO_F,
-  CIELO_V, CIELO_F, MAR_F, MUNDO_V, SILUETA_F, CUADRO_F, cieloTarde, enSRGB, conStencil, objetivo,
+  CIELO_V, CIELO_F, MAR_F, MUNDO_V, SILUETA_F, CUADRO_F, cieloTarde, lienzoTravertino, enSRGB, conStencil, objetivo,
 } from './casa-sombreadores.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -84,7 +84,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   renderer.setClearColor(0x3a2a20, 1);
   const anis = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-  // ---------- carga (texturas, capas de las fotos y los seis modelos, en paralelo) ----------
+  // ---------- carga (texturas, capas de las fotos y tipografías, en paralelo) ----------
   const gestor = new THREE.LoadingManager(); gestor.onProgress = (u, a, b) => progreso(0.04 + 0.86 * a / b);
   const tl = new THREE.TextureLoader(gestor);
   // navegadores que no decodifican WebP (p. ej. el Modo de aislamiento de iOS): copias JPEG / PNG en assets/alt/
@@ -99,16 +99,16 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     tl.load(primero, listo, undefined, () => (primero !== a ? tl.load(a, listo, undefined, falta) : falta()));
   });
   const lineal = { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-  const gltfL = new GLTFLoader(gestor);
-  const MODELOS = ['01-diagnostico-lupa', '02-estrategia-brujula', '03-branding-muestrario', '04-diseno-web', '05-seo-binoculares', '06-marketing-megafono'];
-  const [hojasT, texB, sprites, decorT, obrasT, mesaT, glbs] = await Promise.all([
+  // tipografías para la pantalla del ordenador y del teléfono (la portada del sitio)
+  const fuentes = Promise.race([Promise.all(['400 64px "Cormorant Garamond"', 'italic 400 64px "Cormorant Garamond"', '500 20px Montserrat', '400 20px Montserrat'].map((f) => document.fonts.load(f))), new Promise((ok) => setTimeout(ok, 4000))]).catch(() => {});
+  const [hojasT, texB, sprites, decorT, obrasT, mesaT] = await Promise.all([
     carga('assets/casa/sombra-hojas.png', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }),
     Promise.all(BAHIAS.map((b) => Promise.all([carga(`assets/casa/${b.id}-fondo.webp`), carga(`assets/casa/${b.id}-fondo-prof.png`, lineal), carga(`assets/casa/${b.id}-frente.webp`), carga(`assets/casa/${b.id}-frente-prof.png`, lineal), carga(`assets/casa/${b.id}-difusa.webp`, lineal)]))),
     Promise.all(['hojas-olivo', 'hojas-vino-izq', 'hojas-vino-der', 'hojas-olivo-der'].map((n) => carga(`assets/casa/${n}.webp`))),
     Promise.all(['olivo', 'farol', 'lampara', 'libros', 'jarron', 'escultura'].map((n) => carga(`assets/objetos/${n}.webp`))),
     Promise.all(OBRAS.map((o) => carga(`assets/galeria/${o.img}.webp`))),
     carga('assets/casa/mesa-materiales.webp'),
-    Promise.all(MODELOS.map((n) => gltfL.loadAsync(`assets/modelos/${n}.json`))),   // glTF con los datos dentro (mismo contenido que los .glb)
+    fuentes,
   ]);
   const [tOlivoI, tVinoI, tVinoD, tOlivoD] = sprites;
   const [tOlivo, tFarol, tLampara, tLibros, tJarron, tEscultura] = decorT;
@@ -117,7 +117,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   const escena = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 600);
   const SOL = new THREE.Vector3(-0.55, 0.6, 0.6);
-  // luz para los modelos (los muros y las fotos llevan su luz en el sombreador)
+  // luz para los objetos (los muros y las fotos llevan su luz en el sombreador)
   escena.add(new THREE.HemisphereLight(0xfff1de, 0x5b4030, 0.65));
   const sol = new THREE.DirectionalLight(0xfff0da, 1.35); sol.position.copy(SOL).multiplyScalar(10); escena.add(sol);
 
@@ -281,6 +281,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   anillo.position.y = -1.5; escEnv.add(anillo);
   const pm = new THREE.PMREMGenerator(renderer); const entorno = pm.fromScene(escEnv, 0.02).texture; pm.dispose(); cieloE.dispose();
   escena.environment = entorno;
+  if (/[?&]prueba/.test(location.search)) Object.assign(window, { __escena: escena, __cam: cam, __THREE: THREE });   // solo para las pruebas
 
   // ---------- cristal en pantalla (lo refracta todo lo que hay detrás) ----------
   const comun = { tBase: { value: null }, tNitido: { value: null }, tProf: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSol: { value: SOL } };
@@ -290,55 +291,28 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
       uAum: { value: o.aum ?? 1 }, uNitido: { value: 0 }, uCentroW: { value: new THREE.Vector3() }, uCentroS: { value: new THREE.Vector2(0.5, 0.5) }, uRadio: { value: 1 } },
   });
 
-  // ---------- los seis modelos ----------
+  // ---------- los seis objetos (hechos a mano: metal champán fino, cristal, travertino; ver objetos.js) ----------
   const CAPA_VIDRIO = 1;
   const nodo = (raiz, n) => raiz.getObjectByName(n);
-  const prepara = (gltf, ajustes = {}) => {
-    const raiz = gltf.scene;
-    raiz.traverse((o) => {
-      if (!o.isMesh) return;
-      const m = o.material, cristal = m.transmission > 0 || /Cristal/i.test(m.name);
-      if (cristal) {
-        const tinte = new THREE.Color().copy(m.color); if (!/vino|oliva/i.test(m.name)) tinte.lerp(new THREE.Color(1, 1, 1), 0.65);
-        o.material = vidrio({ tinte, esm: /esmerilado/i.test(m.name) ? 7 : 0, refr: /esmerilado/i.test(m.name) ? 0.006 : 0.014, ...(ajustes[o.name] || {}) });
-        o.layers.set(CAPA_VIDRIO); o.renderOrder = 10;
-      } else {
-        m.envMap = entorno; m.envMapIntensity = /Champagne/i.test(m.name) ? 1.35 : 0.9; enSRGB(m); m.needsUpdate = true;
-      }
-    });
-    return raiz;
-  };
   const piv = (n, centro) => { const p = new THREE.Group(); p.position.copy(centro); n.parent.add(p); n.position.sub(centro); p.add(n); return p; };
-  const caja = (o) => new THREE.Box3().setFromObject(o);
-
-  const [gLupa, gBrujula, gMuestra, gWeb, gBino, gMega] = glbs;
-  const lupa = prepara(gLupa, { Lente: { aum: 1.35, refr: 0.004 } });
-  const brujula = prepara(gBrujula);
-  const muestrario = prepara(gMuestra);
-  const web = prepara(gWeb);
-  const bino = prepara(gBino, { Enfoque_0_lente: { aum: 1.25, refr: 0.006 }, Enfoque_1_lente: { aum: 1.25, refr: 0.006 } });
-  const mega = prepara(gMega);
-  // abanico de muestras: cada muestra gira alrededor del pivote común
-  const pivote = nodo(muestrario, 'Pivote'); const cPiv = caja(pivote).getCenter(new THREE.Vector3());
+  const { lupa, brujula, muestrario, web, bino, mega, ondas, ondasV } = creaObjetos(THREE, { entorno, vidrio, enSRGB, capaVidrio: CAPA_VIDRIO, mesa: mesaT, portada: texB[0][0].image, lienzoTravertino });
+  // abanico de muestras: cada muestra gira alrededor del remache
+  const cPiv = nodo(muestrario, 'Pivote').position.clone();
   const muestras = [0, 1, 2, 3, 4, 5].map((i) => piv(nodo(muestrario, `Muestra_0${i}`), cPiv));
-  // ondas del megáfono: las del modelo y más ondas de cristal que viajan por el espacio
-  const ondas = [nodo(mega, 'Onda_0'), nodo(mega, 'Onda_1')];
-  ondas.forEach((o) => { o.material = o.material.clone(); o.material.transparent = true; o.material.depthWrite = false; enSRGB(o.material); });
-  const cajaOnda = caja(ondas[0]); const cOnda = cajaOnda.getCenter(new THREE.Vector3());
-  ondas.forEach((o) => piv(o, cOnda));
-  const ondasV = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 24, 96), vidrio({ tinte: new THREE.Color(1.04, 0.98, 0.9), refr: 0.02, opac: 1 })); m.layers.set(CAPA_VIDRIO); m.rotation.y = Math.PI / 2; m.renderOrder = 11; mega.add(m); return m; });
 
   // dónde vive cada objeto y cómo se ve elegido
   const enNicho = enFoto('pedestal', 0.49, 0.41, 0.23), pedestalPos = enFoto('pedestal', 0.49, 0.69, 0.23);
   for (const m of [capas.pedestal.fondo, capas.pedestal.frente]) m.material.uniforms.uLuzPos.value.copy(pedestalPos).y += 1.8;
   const sombraLupa = sombraC(1.6, 0.7, 0.0); sombraLupa.position.copy(pedestalPos).y += 0.02; conStencil(sombraLupa.material, 2); escena.add(sombraLupa);
   const OBJ = {
-    diagnostico: { raiz: lupa, pos: enNicho, esc: 1.9, escFoco: 0.4, vuela: true, rot: [0, 0.28, 0.1], r: 0.62 },
+    diagnostico: { raiz: lupa, pos: enNicho, esc: 2.15, escFoco: 0.46, vuela: true, rot: [0, 0.28, 0.1], r: 0.5 },
     estrategia: { raiz: brujula, pos: V3([7.25, 1.8, -3.25]), esc: 0.5, rot: [0, 0.18, 0], r: 0.9, foco: { pos: [6.95, 1.72, -1.55], mira: [6.35, 1.74, -3.4] } },
     branding: { raiz: muestrario, pos: V3([MESA.x + 0.35, MESA.y + 0.5, MESA.z + 0.05]), esc: 0.5, rot: [-0.3, -0.25, 0.1], r: 0.7, foco: { pos: [10.85, 1.6, -0.9], mira: [10.55, 1.25, -2.45] } },
     web: { raiz: web, pos: V3([14.15, 1.45, -3.1]), esc: 0.62, rot: [0, -0.22, 0], r: 0.85, foco: { pos: [14.2, 1.5, -1.65], mira: [13.75, 1.45, -3.2] } },
-    seo: { raiz: bino, pos: V3([17.45, 1.6, -2.6]), esc: 0.68, rot: [0.05, 0.3, 0], r: 0.6, foco: { pos: [17.55, 1.6, -1.55], mira: [17.1, 1.58, -3.0] } },
-    marketing: { raiz: mega, pos: V3([21.0, 1.7, -2.9]), esc: 0.6, rot: [0, -0.55, 0.06], r: 0.75, foco: { pos: [21.25, 1.66, -0.95], mira: [20.6, 1.66, -3.1] } },
+    seo: { raiz: bino, pos: V3([17.45, 1.6, -2.6]), esc: 0.68, escV: 0.6, rot: [0.1, 0.72, 0], r: 0.6, foco: { pos: [17.55, 1.6, -1.55], mira: [17.1, 1.58, -3.0] } },
+    marketing: { raiz: mega, pos: V3([21.0, 1.7, -2.9]), esc: 0.6, rot: [0, -0.55, 0.06], r: 0.75, foco: { pos: [21.25, 1.66, -0.95], mira: [20.6, 1.66, -3.1] },
+      // en vertical, a la izquierda de la columna del pórtico (si no, la columna lo tapa)
+      posV: V3([20.42, 1.7, -2.9]), focoV: { pos: [20.45, 1.66, -0.85], mira: [20.3, 1.66, -3.1] } },
   };
   for (const o of Object.values(OBJ)) { o.raiz.scale.setScalar(o.esc); o.raiz.position.copy(o.pos); escena.add(o.raiz); o.sobre = 0; }
 
@@ -408,7 +382,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   const NE = ESTACIONES.length, tE = indice.map((k) => k / (nodosP.length - 1));
   const enCurva = (p) => { const s = clamp(p) * (NE - 1), i = Math.min(NE - 2, Math.floor(s)); return lerp(tE[i], tE[i + 1], facil(clamp(s - i))); };
 
-  const OBJ_X = [0.0, 3.36, 7.25, 11.05, 14.15, 17.45, 21.0, 24.75, 32.7];
+  const OBJ_X = [0.0, 3.36, 7.25, 11.05, 14.15, 17.45, 20.42, 24.75, 32.7];
   const estado = { p: 0, foco: 0, focoId: null, sobre: null, mx: 0, my: 0, vela: 1 };
   const s = { mx: 0, my: 0 };
   const vP = new THREE.Vector3(), vM = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), dir = new THREE.Vector3(), der = new THREE.Vector3(), cerca = new THREE.Vector3();
@@ -428,7 +402,8 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     curvaP.getPoint(enCurva(p), vP); curvaM.getPoint(enCurva(p), vM);
     // al elegir un objeto la cámara se le acerca (la lupa, en cambio, sale del nicho hacia quien mira)
     const objF = fid && (OBJ[fid] || obras.find((o) => o.id === fid) || (fid === 'contacto' ? { foco: { pos: [31.6, 1.85, -2.4], mira: [32.9, 2.05, -5.4] } } : null));
-    if (objF && objF.foco && f > 0) { vP.lerp(tmp.set(...objF.foco.pos), f); vM.lerp(tmp.set(...objF.foco.mira), f); }
+    const focoF = objF && ((cam.aspect < 1 && objF.focoV) || objF.foco);
+    if (focoF && f > 0) { vP.lerp(tmp.set(...focoF.pos), f); vM.lerp(tmp.set(...focoF.mira), f); }
     // en pantallas verticales la cámara se corre hacia el objeto de cada espacio (no queda cortado en el borde)
     if (cam.aspect < 1) { const i = Math.min(NE - 2, Math.floor(est)), fr = facil(clamp(est - i)), ox = lerp(OBJ_X[i], OBJ_X[i + 1], fr) - lerp(ESTACIONES[i].pos[0], ESTACIONES[i + 1].pos[0], fr); vP.x += ox * 0.75 * (1 - f); vM.x += ox * 0.9 * (1 - f); }
     const respira = reduce ? 0 : Math.sin(t * 0.35) * 0.01;
@@ -456,8 +431,9 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
       o.sobre = lerp(o.sobre, estado.sobre === id ? 1 : 0, 1 - Math.exp(-dt * 8));
       const fi = fo(id), r = o.rot;
       o.raiz.rotation.set(r[0] + s.my * 0.12 * (1 - fi) - fi * r[0] * 0.6, r[1] + s.mx * 0.32 + (reduce ? 0 : Math.sin(t * 0.4 + o.pos.x) * 0.12) * (1 - fi), r[2]);
-      o.raiz.position.copy(o.pos); o.raiz.position.y += flota(o, 0.035) * (1 - fi);
-      o.raiz.scale.setScalar(o.esc * (1 + o.sobre * 0.05));
+      const vert = cam.aspect < 1;
+      o.raiz.position.copy(vert && o.posV ? o.posV : o.pos); o.raiz.position.y += flota(o, 0.035) * (1 - fi);
+      o.raiz.scale.setScalar(o.esc * (vert && o.escV ? o.escV / o.esc : 1) * (1 + o.sobre * 0.05));
     }
     // lupa: flota en el nicho; elegida, sale hacia quien mira y amplía lo que hay detrás
     {
@@ -506,8 +482,8 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     // megáfono: ondas que se abren y se desvanecen, y anillos de cristal que viajan por el espacio
     {
       const w = Math.max(cerca1(6), fo('marketing'));
-      ondas.forEach((o, i) => { const fa = (t * 0.55 + i * 0.5) % 1; o.scale.setScalar(1 + fa * 0.9 * w); o.material.opacity = (1 - fa) * (0.4 + 0.6 * w); });
-      ondasV.forEach((o, i) => { const fa = (t * 0.32 + i * 0.25) % 1; o.position.set(0.75 + fa * 3.2, 0, 0); o.scale.setScalar(0.6 + fa * 2.6); o.visible = w > 0.05; o.material.uniforms.uOpac.value = 1; o.material.uniforms.uRefr.value = 0.02 * (1 - fa) * w; });
+      ondas.forEach((o, i) => { const fa = (t * 0.55 + i * 0.5) % 1; o.scale.setScalar(1 + fa * 0.9 * w); o.position.z = 0.8 + i * 0.13 + fa * 0.25 * w; o.material.opacity = (1 - fa) * (0.35 + 0.65 * w); });
+      ondasV.forEach((o, i) => { const fa = (t * 0.32 + i * 0.25) % 1; o.position.set(0, 0, 0.75 + fa * 2.0); o.scale.setScalar(0.7 + fa * 1.5); o.visible = w > 0.05; o.material.uniforms.uOpac.value = 1; o.material.uniforms.uRefr.value = 0.02 * (1 - fa) * w; });
     }
     // obras de la galería
     for (const o of obras) { o.sobre = lerp(o.sobre, estado.sobre === o.id ? 1 : 0, 1 - Math.exp(-dt * 7)); o.img.material.uniforms.uSobre.value = Math.max(o.sobre, fo(o.id)); o.img.material.uniforms.uMira.value.set(s.mx, -s.my); o.g.position.z = MURO_Z + 0.06 + o.sobre * 0.05; }
@@ -550,8 +526,8 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     uFin.uOscuro.value = 1 - suave(0.04, 0.3, est); uFin.uOscuroD.value = Math.max(f * 0.55, 0.32 * (est > 0.6 ? 1 : 0) * (1 - suave(7.7, 8, est)));
     comun.tBase.value = base.texture; comun.tNitido.value = rtE.texture; comun.tProf.value = rtE.depthTexture;
     const centroLente = (l, radio) => { const u = l.material.uniforms; l.getWorldPosition(u.uCentroW.value); const c = enPantalla(u.uCentroW.value); u.uCentroS.value.set(c.x / W, 1 - c.y / H); u.uRadio.value = radio; };
-    centroLente(nodo(lupa, 'Lente'), 0.36 * lupa.scale.x);
-    for (const n of ['Enfoque_0_lente', 'Enfoque_1_lente']) centroLente(nodo(bino, n), 0.2 * bino.scale.x);
+    centroLente(nodo(lupa, 'Lente'), 0.33 * lupa.scale.x);
+    for (const n of ['Enfoque_0_lente', 'Enfoque_1_lente']) centroLente(nodo(bino, n), 0.25 * bino.scale.x);
     renderer.setRenderTarget(null);
     renderer.render(final, camOrto);
     renderer.autoClear = false;
