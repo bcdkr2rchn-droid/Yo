@@ -74,7 +74,7 @@ movimiento, que era lo que redimensionaba la escena y la trababa.
 - `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
   y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP (las
   escenas que aún no tienen sala se guardan para las siguientes).
-- `assets/lib/` — three r160 (módulo, con GLTFLoader) y GSAP 3.13 (el recorrido ya no usa ScrollTrigger ni ScrollToPlugin).
+- `assets/lib/` — three r160 (módulo, con GLTFLoader) y GSAP 3.13 (solo el núcleo: el recorrido ya no usa ScrollTrigger ni ScrollToPlugin).
 - `herramientas/` — `profundidad.py` y `capas.py`, para separar nuevas fotos en capas (necesitan los modelos ONNX
   `onnx-community/depth-anything-v2-base` y `Carve/LaMa-ONNX`, que no se guardan en el repositorio).
 
@@ -83,6 +83,11 @@ no hay flotación, ni balanceo de hojas, y los pasos entre espacios son inmediat
 
 ## Publicar en Netlify
 
-Subir esta carpeta tal cual; no necesita compilación. El formulario usa Netlify Forms (`name="contacto"`).
-Para un despliegue más liviano (~7.5 MB) basta con `index.html`, los siete `.js` de la raíz y `assets/` sin `modelos/`
-ni `escenas/` (son referencia); `herramientas/`, `referencia.mp4` y este README no se publican.
+Subir esta carpeta tal cual; no necesita compilación. Para un despliegue más liviano (~7.5 MB) basta con `index.html`,
+`_headers`, los seis `.js` de la raíz y `assets/` sin `modelos/` ni `escenas/` (son referencia); `herramientas/`,
+`referencia.mp4` y este README no se publican. `_headers` deja que el navegador guarde un año las librerías y las fuentes.
+
+El formulario usa Netlify Forms (`name="contacto"`). En un sitio nuevo de Netlify la detección de formularios viene
+apagada: activarla en *Site (o Project) configuration → Forms → Enable form detection* y volver a subir el zip. Se sabe que quedó
+bien porque el HTML publicado ya no trae `data-netlify="true"` (Netlify lo quita al registrar el formulario) y porque
+«contacto» aparece en la pestaña *Forms*. Hasta entonces el envío falla y la página pide escribir al correo.

@@ -102,7 +102,7 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   // tipografías para la pantalla del ordenador y del teléfono (la portada del sitio)
   const fuentes = Promise.race([Promise.all(['400 64px "Cormorant Garamond"', 'italic 400 64px "Cormorant Garamond"', '500 20px Montserrat', '400 20px Montserrat'].map((f) => document.fonts.load(f))), new Promise((ok) => setTimeout(ok, 4000))]).catch(() => {});
   const [hojasT, texB, sprites, decorT, obrasT, mesaT] = await Promise.all([
-    carga('assets/casa/sombra-hojas.png', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }),
+    carga('assets/casa/sombra-hojas.webp', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }),
     Promise.all(BAHIAS.map((b) => Promise.all([carga(`assets/casa/${b.id}-fondo.webp`), carga(`assets/casa/${b.id}-fondo-prof.png`, lineal), carga(`assets/casa/${b.id}-frente.webp`), carga(`assets/casa/${b.id}-frente-prof.png`, lineal), carga(`assets/casa/${b.id}-difusa.webp`, lineal)]))),
     Promise.all(['hojas-olivo', 'hojas-vino-izq', 'hojas-vino-der', 'hojas-olivo-der'].map((n) => carga(`assets/casa/${n}.webp`))),
     Promise.all(['olivo', 'farol', 'lampara', 'libros', 'jarron', 'escultura'].map((n) => carga(`assets/objetos/${n}.webp`))),

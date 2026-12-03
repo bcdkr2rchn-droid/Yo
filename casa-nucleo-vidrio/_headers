@@ -1,0 +1,6 @@
+# Netlify: las librerías y las fuentes no cambian nunca (cambian de nombre si se actualizan), así que el navegador
+# las guarda un año. Las imágenes, el HTML y los .js propios se revisan en cada visita para ver los cambios al momento.
+/assets/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable
