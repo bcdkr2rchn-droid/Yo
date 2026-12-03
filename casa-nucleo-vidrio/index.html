@@ -907,6 +907,9 @@ async function arrancaModoCasa() {
     gsap.to('#rotulos', { autoAlpha: 0, duration: 0.3 });
     if (id === 'contacto') { setTimeout(() => abrirHoja('contacto'), reduce ? 0 : 700); return; }
     llenaPanel(id); panelS.classList.add('abierto'); panelS.setAttribute('aria-hidden', 'false');
+    // en vertical el panel queda abajo: la casa encuadra el objeto en el hueco libre entre la cabecera y el panel
+    // (el panel entra desde 24 px más abajo, por eso se resta)
+    { const h = innerHeight, arriba = $('.cabecera').getBoundingClientRect().bottom, abajo = panelS.getBoundingClientRect().top - 24; E.hueco = [arriba / h, Math.max(arriba + 120, abajo - 14) / h]; }
     setTimeout(() => panelS.querySelector('[data-cerrar]').focus({ preventScroll: true }), 700);
   };
   cerrarServicio = (rapido) => {

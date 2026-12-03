@@ -26,10 +26,22 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
   en el menú. La línea de avance lleva directo a cualquier espacio.
 - Sin desfase canvas–interfaz: todo lo que se pega al 3D se coloca en el mismo tick de GSAP que dibuja la escena.
 
+### Imagen y fluidez
+
+- Las caras que el mapa de profundidad estira (un borde cercano unido al fondo) se descartan cuando se ven de lado: sin
+  rayas en los bordes de las fotos al pasar frente a otro arco.
+- Pase final con FXAA (aros finos de metal, cantos de columnas y arcos sin dientes), gradación cálida, viñeta y grano.
+- Polvo en la luz: motas finas que flotan por el pórtico y titilan; el desenfoque las vuelve destellos suaves.
+- Antes de quitar la pantalla de carga se suben todas las texturas a la GPU y se compilan todos los sombreadores: no
+  hay tirones la primera vez que aparece un objeto, una sala o la terraza.
+- Calidad adaptativa: si el equipo no llega a ~40 cuadros por segundo, baja un escalón la resolución interna, las
+  muestras del desenfoque y la frecuencia del reflejo del piso; si el escalón no mejora (p. ej. modo de bajo consumo
+  con 30 cuadros fijos) vuelve atrás y se queda.
+
 ## En el celular y en la vista de escritorio
 
 - En el celular se usa la misma casa en 3D: campo de visión más abierto, textos y panel reacomodados, y el objeto se
-  elige tocándolo.
+  elige tocándolo. Con un objeto elegido, el encuadre sube y lo centra encima del panel (que ocupa la parte de abajo).
 - `?desktop=1` (o `#desktop`) muestra la composición de escritorio de 1920 × 1080 completa, a escala, en cualquier
   pantalla (por ejemplo, un iPhone en horizontal).
 - Sin WebGL 2 (por ejemplo, con el Modo de aislamiento de iOS o en el visor integrado de algunas apps): alternativa ligera

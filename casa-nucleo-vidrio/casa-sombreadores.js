@@ -78,21 +78,48 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 export const CAPA_F = /* glsl */`
-uniform sampler2D tMapa; uniform float uLuz, uExpo, uAlfa, uRas; uniform vec3 uLuzPos, uCd;
+uniform sampler2D tMapa; uniform float uLuz, uExpo, uAlfa, uRas; uniform vec3 uLuzPos, uCd; uniform vec2 uTan;
 varying vec2 vUv; varying vec3 vP;
 void main(){
   vec4 c = texture2D(tMapa, vUv);
   if (uAlfa > 0.5 && c.a < 0.05) discard;
   // caras que la profundidad estiró (unen algo cercano con el fondo): vistas de lado se ven como rayas; fuera
+  // junto a la cámara original no se quita nada (ahí la foto está entera); al alejarse, solo lo estirado
+  float lejosF = smoothstep(0.8, 3.2, distance(cameraPosition, uCd));
   vec3 Nf = normalize(cross(dFdx(vP), dFdy(vP)));
   float rasante = abs(dot(Nf, normalize(cameraPosition - vP)));
-  // junto a la cámara original no se quita nada (ahí la foto está entera); al alejarse, solo lo muy estirado
-  if (rasante < uRas * smoothstep(0.8, 3.2, distance(cameraPosition, uCd))) discard;
+  if (rasante < uRas * lejosF) discard;
+  // estiramiento: desde la cámara de la foto cada trozo se ve proporcionado; una cara que en pantalla se alarga
+  // mucho más en un sentido que en el otro es un salto de profundidad visto de lado (las rayas horizontales)
+  vec2 tx = dFdx(vUv) * uTan, ty = dFdy(vUv) * uTan;
+  float ja = dot(tx, tx), jb = dot(tx, ty), jd = dot(ty, ty);
+  float m = 0.5 * (ja + jd), r = sqrt(max(0.25 * (ja - jd) * (ja - jd) + jb * jb, 0.0));
+  float anis = sqrt((m + r) / max(m - r, 1e-12));
+  if (anis * lejosF > 7.0) discard;
   vec3 d = vP - uLuzPos;
   float g = uLuz * exp(-dot(d, d) / 9.0);
   c.rgb = c.rgb * uExpo * (1.0 + g * 0.3) + g * vec3(0.045, 0.032, 0.018);
   gl_FragColor = vec4(c.rgb, uAlfa > 0.5 ? c.a : 1.0);
 }`;
+
+// polvo en la luz: cada mota sube y deriva despacio; brilla más donde da el sol (con la sombra de las hojas en contra)
+export const POLVO_V = /* glsl */`
+uniform float uT, uTam; attribute float semilla; varying float vA;
+void main(){
+  vec3 p = position; float s = semilla * 6.2831;
+  p.x += sin(uT * 0.07 + s) * 0.35; p.z += cos(uT * 0.05 + s * 1.3) * 0.22;
+  p.y = 0.2 + mod(p.y - 0.2 + uT * (0.01 + semilla * 0.018) + sin(uT * 0.3 + s) * 0.04, 3.2);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float d = -mv.z;
+  gl_PointSize = clamp(uTam * (0.55 + semilla * 0.9) / max(d, 0.1), 1.0, 7.0);
+  float brillo = pow(0.5 + 0.5 * sin(uT * (0.5 + semilla) + s * 3.0), 3.0);
+  float haz = smoothstep(-0.5, 2.0, p.y + p.x * 0.05) * (0.7 + 0.3 * sin(p.x * 0.9 + p.y * 1.7));   // franjas de sol
+  vA = (0.3 + 0.7 * brillo) * haz * smoothstep(0.35, 1.0, d) * (1.0 - smoothstep(5.0, 9.0, d));
+}`;
+export const POLVO_F = /* glsl */`
+varying float vA;
+void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.15, 1.0, r)) * vA; if (a < 0.003) discard; gl_FragColor = vec4(vec3(1.0, 0.88, 0.7) * 0.95, a); }`;
 
 // recorte (objeto decorativo u hojas): imagen con alfa, en sus colores
 export const RECORTE_V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
@@ -106,16 +133,18 @@ void main(){ float r = length(vUv - 0.5) * 2.0; float a = (1.0 - smoothstep(0.1,
 export const PASE_V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 // profundidad de campo: espiral dorada ponderada por el círculo de confusión de cada muestra
 export const DOF_F = /* glsl */`
-uniform sampler2D tColor, tProf; uniform vec2 uRes; uniform float uFoco, uApert, uCerca, uLejos, uMax;
+uniform sampler2D tColor, tProf; uniform vec2 uRes; uniform float uFoco, uApert, uCerca, uLejos, uMax, uN;
 varying vec2 vUv;
 float vista(vec2 uv){ float z = texture2D(tProf, uv).x; return uCerca * uLejos / (uLejos - z * (uLejos - uCerca)); }
 float coc(float z){ return clamp(abs(1.0 / uFoco - 1.0 / z) * uApert, 0.0, uMax); }
 void main(){
   float zc = vista(vUv), cc = coc(zc);
   vec3 acc = texture2D(tColor, vUv).rgb; float w = 1.0;
-  const int N = 36; float ga = 2.39996;
-  for (int i = 1; i < N; i++){
-    float fi = float(i); float r = sqrt(fi / float(N)) * uMax;
+  // uN muestras (36; menos si el equipo va justo): la espiral se reparte igual en el mismo radio
+  float ga = 2.39996;
+  for (int i = 1; i < 36; i++){
+    if (float(i) >= uN) break;
+    float fi = float(i); float r = sqrt(fi / uN) * uMax;
     vec2 uv = vUv + vec2(cos(fi * ga), sin(fi * ga)) * r / uRes;
     float zs = vista(uv), cs = coc(zs);
     float k = smoothstep(r - 1.5, r + 0.5, zs < zc ? cs : min(cs, cc));
@@ -125,13 +154,32 @@ void main(){
 }`;
 // imagen final: gradación cálida, viñeta y grano
 export const FINAL_F = /* glsl */`
-uniform sampler2D tBase; uniform vec2 uRes; uniform float uT, uVela, uOscuro, uOscuroD;
+uniform sampler2D tBase; uniform vec2 uRes; uniform float uT, uVela, uOscuro, uOscuroD, uVert;
 varying vec2 vUv;
+// FXAA: suaviza los bordes dentados (aros finos de metal, cantos de columnas y arcos) sin tocar lo plano
+vec3 fxaa(vec2 uv){
+  vec2 px = 1.0 / uRes;
+  vec3 cM = texture2D(tBase, uv).rgb;
+  vec3 lw = vec3(0.299, 0.587, 0.114);
+  float nw = dot(texture2D(tBase, uv + vec2(-1.0, -1.0) * px).rgb, lw), ne = dot(texture2D(tBase, uv + vec2(1.0, -1.0) * px).rgb, lw);
+  float sw = dot(texture2D(tBase, uv + vec2(-1.0, 1.0) * px).rgb, lw), se = dot(texture2D(tBase, uv + vec2(1.0, 1.0) * px).rgb, lw);
+  float m = dot(cM, lw);
+  float lMin = min(m, min(min(nw, ne), min(sw, se))), lMax = max(m, max(max(nw, ne), max(sw, se)));
+  if (lMax - lMin < max(0.04, lMax * 0.12)) return cM;
+  vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
+  float red = max((nw + ne + sw + se) * 0.03125, 0.0078125);
+  dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8.0, 8.0) * px;
+  vec3 A = 0.5 * (texture2D(tBase, uv - dir * 0.1667).rgb + texture2D(tBase, uv + dir * 0.1667).rgb);
+  vec3 B = A * 0.5 + 0.25 * (texture2D(tBase, uv - dir * 0.5).rgb + texture2D(tBase, uv + dir * 0.5).rgb);
+  float lB = dot(B, lw);
+  return (lB < lMin || lB > lMax) ? A : B;
+}
 void main(){
-  vec3 c = texture2D(tBase, vUv).rgb;
-  // sombra suave donde va el texto (abajo a la izquierda; a la izquierda en el servicio): sin tarjetas
+  vec3 c = fxaa(vUv);
+  // sombra suave donde va el texto (abajo a la izquierda; a la izquierda en el servicio, abajo en vertical): sin tarjetas
   float sl = smoothstep(0.85, 0.0, length((vUv - vec2(0.1, 0.18)) * vec2(1.0, 1.25)));
-  float sd = smoothstep(0.62, 0.0, length((vUv - vec2(0.08, 0.5)) * vec2(1.0, 0.6)));
+  float sd = uVert > 0.5 ? smoothstep(0.75, 0.0, length((vUv - vec2(0.5, 0.12)) * vec2(0.5, 1.15)))
+                         : smoothstep(0.62, 0.0, length((vUv - vec2(0.08, 0.5)) * vec2(1.0, 0.6)));
   c *= 1.0 - uOscuro * 0.5 * sl - uOscuroD * 0.42 * sd;
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
   c *= vec3(1.012, 1.0, 0.975);

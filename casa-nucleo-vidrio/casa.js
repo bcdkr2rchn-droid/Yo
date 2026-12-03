@@ -23,7 +23,7 @@ import { crearVidrio } from './vidrio.js';
 import { creaObjetos } from './objetos.js';
 import {
   ARQ_V, ARQ_F, CAPA_V, CAPA_F, RECORTE_V, RECORTE_F, SOMBRA_F, PASE_V, DOF_F, FINAL_F, VIDRIO_V, VIDRIO_F,
-  CIELO_V, CIELO_F, MAR_F, MUNDO_V, SILUETA_F, CUADRO_F, cieloTarde, lienzoTravertino, enSRGB, conStencil, objetivo,
+  CIELO_V, CIELO_F, MAR_F, MUNDO_V, SILUETA_F, CUADRO_F, POLVO_V, POLVO_F, cieloTarde, lienzoTravertino, enSRGB, conStencil, objetivo,
 } from './casa-sombreadores.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -275,13 +275,24 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     { t: tVinoI, alto: 1.05, pos: [29.2, -0.1, -1.2], rot: 0.05 },
   ].forEach((h) => { const m = recorte(h.t, h.alto, { expo: 0.8 }); m.position.set(...h.pos); m.rotation.z = h.rot; primerPlano.add(m); });
 
+  // polvo en la luz: motas finas que flotan despacio por el pórtico y titilan al girar (el desenfoque las vuelve destellos)
+  const polvo = (() => {
+    const N = 1400, pos = new Float32Array(N * 3), sem = new Float32Array(N);
+    let k = 7; const az = () => ((k = (k * 16807) % 2147483647) / 2147483647);   // siempre las mismas posiciones
+    for (let i = 0; i < N; i++) { pos[i * 3] = -2 + az() * 31; pos[i * 3 + 1] = 0.2 + az() * 3.2; pos[i * 3 + 2] = -3.7 + az() * 4.5; sem[i] = az(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('semilla', new THREE.BufferAttribute(sem, 1));
+    const m = new THREE.ShaderMaterial({ vertexShader: POLVO_V, fragmentShader: POLVO_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uTam: { value: 7 }, uSol: { value: SOL } } });
+    materiales.push(m);
+    const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 6; escena.add(p); return p;
+  })();
+
   // ---------- reflejos: el corredor alrededor y un cielo de tarde ----------
   const escEnv = new THREE.Scene(); const cieloE = cieloTarde(); escEnv.background = cieloE;
   const anillo = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 9, 48, 1, true), new THREE.MeshBasicMaterial({ map: texB[0][0], side: THREE.BackSide, color: new THREE.Color(1.3, 1.22, 1.12) }));
   anillo.position.y = -1.5; escEnv.add(anillo);
   const pm = new THREE.PMREMGenerator(renderer); const entorno = pm.fromScene(escEnv, 0.02).texture; pm.dispose(); cieloE.dispose();
   escena.environment = entorno;
-  if (/[?&]prueba/.test(location.search)) Object.assign(window, { __escena: escena, __cam: cam, __THREE: THREE });   // solo para las pruebas
+  if (/[?&]prueba/.test(location.search)) Object.assign(window, { __escena: escena, __cam: cam, __THREE: THREE, __calidad: () => ({ nivel: Q.nivel, fijo: Q.fijo, dpr }) });   // solo para las pruebas
 
   // ---------- cristal en pantalla (lo refracta todo lo que hay detrás) ----------
   const comun = { tBase: { value: null }, tNitido: { value: null }, tProf: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSol: { value: SOL } };
@@ -337,16 +348,21 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
 
   // ---------- pases ----------
   const quad = (f, u) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: PASE_V, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false })); m.frustumCulled = false; return m; };
-  const uDof = { tColor: { value: null }, tProf: { value: null }, uRes: { value: new THREE.Vector2() }, uFoco: { value: 5 }, uApert: { value: 10 }, uCerca: { value: cam.near }, uLejos: { value: cam.far }, uMax: { value: 10 } };
+  const uDof = { tColor: { value: null }, tProf: { value: null }, uRes: { value: new THREE.Vector2() }, uFoco: { value: 5 }, uApert: { value: 10 }, uCerca: { value: cam.near }, uLejos: { value: cam.far }, uMax: { value: 10 }, uN: { value: 36 } };
   const escDof = new THREE.Scene(); escDof.add(quad(DOF_F, uDof));
-  const uFin = { tBase: { value: null }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uVela: { value: 1 }, uOscuro: { value: 1 }, uOscuroD: { value: 0 } };
+  const uFin = { tBase: { value: null }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uVela: { value: 1 }, uOscuro: { value: 1 }, uOscuroD: { value: 0 }, uVert: { value: 0 } };
   const final = new THREE.Scene(); final.add(quad(FINAL_F, uFin));
   const camOrto = new THREE.Camera();
   let rtE, rtD, rtC, W = 1, H = 1, dpr = 1;
+  // calidad adaptativa: si el equipo no llega a ~40 cuadros por segundo se baja la resolución interna, las muestras
+  // del desenfoque y la frecuencia del reflejo del piso (un escalón cada vez; si no mejora, se vuelve y se queda)
+  const NIVELES = [{ esc: 1, n: 36, esp: 1 }, { esc: 0.84, n: 28, esp: 1 }, { esc: 0.72, n: 22, esp: 2 }, { esc: 0.62, n: 16, esp: 2 }];
+  const Q = { nivel: 0, fijo: !(!/[?&]prueba/.test(location.search) || /[?&]adapta/.test(location.search)), probando: 0, antes: 0, lista: [], ultimo: 0, cuadro: 0 };
   function ajusta() {
     const tm = tam ? tam() : { W: innerWidth, H: innerHeight, escala: 1 };
     W = tm.W; H = tm.H;
-    dpr = Math.min((window.devicePixelRatio || 1) * (tm.escala || 1), 1.5, Math.sqrt(3.8e6 / (W * H)));
+    dpr = Math.min((window.devicePixelRatio || 1) * (tm.escala || 1), 1.5, Math.sqrt(3.8e6 / (W * H))) * NIVELES[Q.nivel].esc;
+    uDof.uN.value = NIVELES[Q.nivel].n;
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     [rtE, rtD, rtC, rtEsp].forEach((r) => r && r.dispose());
@@ -354,10 +370,24 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     matPiso.uniforms.tEspejo.value = rtEsp.texture;
     uDof.uRes.value.set(w, h); uFin.uRes.value.set(w, h); comun.uRes.value.set(w, h);
     uDof.uMax.value = 9 * dpr * Math.max(1, W / 1920);
+    if (polvo) polvo.material.uniforms.uTam.value = 7 * dpr * Math.max(H, W * 0.6) / 1080;
     V.redimensiona(w, h);
     cam.aspect = W / H; cam.fov = W / H < 1 ? 62 : W / H < 1.4 ? 55 : 50; cam.updateProjectionMatrix();
   }
   addEventListener('resize', ajusta); ajusta();
+  function mide() {
+    const ahora = performance.now(), dt = (ahora - Q.ultimo) / 1000; Q.ultimo = ahora;
+    if (Q.fijo || dt > 2 || document.hidden) { Q.lista.length = 0; return; }
+    if (++Q.cuadro < 90) return;                   // al arrancar y tras cada cambio, unos cuadros sin medir
+    Q.lista.push(dt); if (Q.lista.length < 60) return;
+    // la mediana: un tirón suelto (otra pestaña, una pausa) no cuenta
+    const medio = Q.lista.sort((a, b) => a - b)[30]; Q.lista.length = 0; Q.cuadro = 30;
+    if (Q.probando) {   // ¿el escalón anterior sirvió? si no, el límite es otro (p. ej. 30 cuadros fijos): se vuelve y se queda
+      Q.probando = 0;
+      if (medio > Q.antes * 0.9) { Q.nivel--; Q.fijo = true; ajusta(); return; }
+    }
+    if (medio > 1 / 40 && Q.nivel < NIVELES.length - 1) { Q.antes = medio; Q.probando = 1; Q.nivel++; ajusta(); }
+  }
 
   const plano = new THREE.Plane(), q = new THREE.Vector4(), cp = new THREE.Vector4(), arriba = new THREE.Vector3(0, 1, 0), cero = new THREE.Vector3();
   function espejo(vP, vM) {
@@ -383,17 +413,21 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   const enCurva = (p) => { const s = clamp(p) * (NE - 1), i = Math.min(NE - 2, Math.floor(s)); return lerp(tE[i], tE[i + 1], facil(clamp(s - i))); };
 
   const OBJ_X = [0.0, 3.36, 7.25, 11.05, 14.15, 17.45, 20.42, 24.75, 32.7];
-  const estado = { p: 0, foco: 0, focoId: null, sobre: null, mx: 0, my: 0, vela: 1 };
+  const estado = { p: 0, foco: 0, focoId: null, sobre: null, mx: 0, my: 0, vela: 1, hueco: [0.09, 0.45] };
   const s = { mx: 0, my: 0 };
   const vP = new THREE.Vector3(), vM = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), dir = new THREE.Vector3(), der = new THREE.Vector3(), cerca = new THREE.Vector3();
   const enPantalla = (v) => { tmp2.copy(v).project(cam); return { x: (tmp2.x + 1) / 2 * W, y: (1 - tmp2.y) / 2 * H, z: tmp2.z }; };
   const radioEnPantalla = (centro, r) => { const c = enPantalla(centro); cam.getWorldDirection(dir); der.crossVectors(dir, cam.up).normalize(); const b = enPantalla(tmp.copy(centro).addScaledVector(der, r)); return { ...c, r: Math.hypot(b.x - c.x, b.y - c.y) }; };
   let pausada = false;
   const aguja = { a: 0, v: 0 };
+  const cajaF = new THREE.Box3(), cajaT = new THREE.Box3();
+  [...ondas, ...ondasV].forEach((o) => o.traverse((h) => (h.userData.sinCaja = true)));
   const focoPrev = { id: null };
 
+  let nCuadro = 0;
   function cuadro(t, dt) {
     if (pausada) return null;
+    mide(); nCuadro++;
     const k = 1 - Math.exp(-dt * 5);
     s.mx = lerp(s.mx, reduce ? 0 : estado.mx, k); s.my = lerp(s.my, reduce ? 0 : estado.my, k);
     const p = clamp(estado.p), f = facil(clamp(estado.foco)), est = p * (NE - 1);
@@ -496,12 +530,34 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     uDof.uFoco.value = dFoco;
     uDof.uApert.value = lerp(lerp(6, 9, suave(0, 0.6, est)), 14, f) * dpr;
 
-    // 0) reflejo del piso (sin cristales: la cámara espejo solo ve la capa 0)
-    espejo(vP, vM);
-    pisos.forEach((m) => (m.visible = false));
-    matPiso.uniforms.uEspejo.value = 0;
-    renderer.setRenderTarget(rtEsp); renderer.render(escena, camEsp);
-    pisos.forEach((m) => (m.visible = true)); matPiso.uniforms.uEspejo.value = 1;
+    // en vertical el panel ocupa la parte de abajo: el objeto elegido sube y se centra encima de él
+    const enVertical = cam.aspect < 1;
+    uFin.uVert.value = enVertical ? 1 : 0;
+    if (cam.view && cam.view.enabled) cam.clearViewOffset();
+    if (enVertical && objF && f > 0.001) {
+      // el objeto queda centrado en el hueco libre (estado.hueco: de la cabecera al panel) y, si no cabe, se aleja un poco
+      let centro = objF.g ? objF.g.position : CN[1].pos, radio = 0.55;
+      if (objF.raiz) {   // la caja del objeto (sin las ondas que viajan): su centro y su tamaño reales
+        objF.raiz.updateMatrixWorld(true); cajaF.makeEmpty();
+        objF.raiz.traverse((o) => { if (o.isMesh && o.visible && !o.userData.sinCaja) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); cajaF.union(cajaT.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
+        centro = cajaF.getCenter(new THREE.Vector3()); cajaF.getSize(tmp2); radio = Math.max(tmp2.x, tmp2.y) * 0.5;
+      }
+      const c = radioEnPantalla(centro, radio);
+      const [ha, hb] = estado.hueco, alto = (hb - ha) * H;
+      const z = 1 + (clamp(Math.max(c.r / (alto * 0.4), c.r / (W * 0.4)), 1, 2.4) - 1) * f;
+      cam.setViewOffset(W, H, (c.x - W * 0.5 * z) * f, (c.y - H * (ha + hb) * 0.5 * z) * f, W * z, H * z);
+      uDof.uApert.value /= z;   // alejado, el mismo desenfoque en píxeles pesaría más: se reduce en proporción
+    }
+    polvo.visible = cx < MURO_FIN + 1;
+
+    // 0) reflejo del piso (sin cristales ni polvo: la cámara espejo solo ve la capa 0); en equipos justos, un cuadro sí y otro no
+    if (NIVELES[Q.nivel].esp === 1 || nCuadro % 2 === 0) {
+      espejo(vP, vM);
+      pisos.forEach((m) => (m.visible = false)); const pv = polvo.visible; polvo.visible = false;
+      matPiso.uniforms.uEspejo.value = 0;
+      renderer.setRenderTarget(rtEsp); renderer.render(escena, camEsp);
+      pisos.forEach((m) => (m.visible = true)); matPiso.uniforms.uEspejo.value = 1; polvo.visible = pv;
+    }
     // 1) escena → rtE con profundidad
     renderer.setRenderTarget(rtE); renderer.render(escena, cam);
     // 2) profundidad de campo → rtD
@@ -544,6 +600,26 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     if (ID === 'galeria') obras.forEach((o) => items.push({ id: o.id, ...radioEnPantalla(o.g.position.clone(), 0.55), visible: cercaEst }));
     if (ID === 'terraza') items.push({ id: 'contacto', ...radioEnPantalla(CN[1].pos.clone(), 0.8), visible: cercaEst });
     return { items, estacion: actual, p, cerca: cercaEst };
+  }
+
+  // ---------- antes de mostrar: texturas ya en la GPU y todos los sombreadores compilados ----------
+  // (así no hay tirones la primera vez que aparece cada objeto, sala o la terraza)
+  {
+    const texs = new Set(), junta = (m) => {
+      for (const v of Object.values(m)) if (v && v.isTexture) texs.add(v);
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) texs.add(u.value);
+    };
+    for (const e of [escena, primerPlano]) e.traverse((o) => o.material && [].concat(o.material).forEach(junta));
+    texs.forEach((t) => { if (!t.isRenderTargetTexture && !t.isDepthTexture && t.image) renderer.initTexture(t); });
+    // los cristales se dibujan directo en pantalla (otra variante del programa que la del resto de la escena)
+    const vidrios = new THREE.Scene();
+    escena.traverse((o) => { if (o.isMesh && o.layers.mask === 1 << CAPA_VIDRIO) vidrios.add(new THREE.Mesh(o.geometry, o.material)); });
+    const listas = [];
+    renderer.setRenderTarget(rtE); listas.push(renderer.compileAsync(escena, cam));
+    renderer.setRenderTarget(rtD); listas.push(renderer.compileAsync(escDof, camOrto));
+    renderer.setRenderTarget(null); listas.push(renderer.compileAsync(vidrios, cam, escena), renderer.compileAsync(primerPlano, cam), renderer.compileAsync(final, camOrto));
+    progreso(0.96);
+    await Promise.race([Promise.all(listas), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {});
   }
 
   return { estado, cuadro, estaciones: ESTACIONES.map((e, i) => ({ id: e.id, u: i / (NE - 1) })), pausa(si) { pausada = !!si; } };
