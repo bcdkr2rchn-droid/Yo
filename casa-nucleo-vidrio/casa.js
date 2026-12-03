@@ -321,8 +321,8 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     branding: { raiz: muestrario, pos: V3([MESA.x + 0.35, MESA.y + 0.5, MESA.z + 0.05]), esc: 0.5, rot: [-0.3, -0.25, 0.1], r: 0.7, foco: { pos: [10.85, 1.6, -0.9], mira: [10.55, 1.25, -2.45] } },
     web: { raiz: web, pos: V3([14.15, 1.45, -3.1]), esc: 0.62, rot: [0, -0.22, 0], r: 0.85, foco: { pos: [14.2, 1.5, -1.65], mira: [13.75, 1.45, -3.2] } },
     seo: { raiz: bino, pos: V3([17.45, 1.6, -2.6]), esc: 0.68, escV: 0.6, rot: [0.1, 0.72, 0], r: 0.6, foco: { pos: [17.55, 1.6, -1.55], mira: [17.1, 1.58, -3.0] } },
-    marketing: { raiz: mega, pos: V3([21.0, 1.7, -2.9]), esc: 0.6, rot: [0, -0.55, 0.06], r: 0.75, foco: { pos: [21.25, 1.66, -0.95], mira: [20.6, 1.66, -3.1] },
-      // en vertical, a la izquierda de la columna del pórtico (si no, la columna lo tapa)
+    marketing: { raiz: mega, pos: V3([21.0, 1.7, -2.9]), esc: 0.6, rot: [0, -0.55, 0.06], r: 0.75, foco: { pos: [20.45, 1.66, -1.35], mira: [20.62, 1.66, -3.1] },
+      // la cámara se acerca por la izquierda de la columna del pórtico (si no, la columna lo tapa); en vertical, además, el megáfono se corre
       posV: V3([20.42, 1.7, -2.9]), focoV: { pos: [20.45, 1.66, -0.85], mira: [20.3, 1.66, -3.1] } },
   };
   for (const o of Object.values(OBJ)) { o.raiz.scale.setScalar(o.esc); o.raiz.position.copy(o.pos); escena.add(o.raiz); o.sobre = 0; }
@@ -413,14 +413,30 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   const enCurva = (p) => { const s = clamp(p) * (NE - 1), i = Math.min(NE - 2, Math.floor(s)); return lerp(tE[i], tE[i + 1], facil(clamp(s - i))); };
 
   const OBJ_X = [0.0, 3.36, 7.25, 11.05, 14.15, 17.45, 20.42, 24.75, 32.7];
-  const estado = { p: 0, foco: 0, focoId: null, sobre: null, mx: 0, my: 0, vela: 1, hueco: [0.09, 0.45] };
+  const estado = { p: 0, foco: 0, focoId: null, sobre: null, mx: 0, my: 0, vela: 1, hueco: [0.09, 0.45], columna: 0.32 };
   const s = { mx: 0, my: 0 };
   const vP = new THREE.Vector3(), vM = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), dir = new THREE.Vector3(), der = new THREE.Vector3(), cerca = new THREE.Vector3();
   const enPantalla = (v) => { tmp2.copy(v).project(cam); return { x: (tmp2.x + 1) / 2 * W, y: (1 - tmp2.y) / 2 * H, z: tmp2.z }; };
   const radioEnPantalla = (centro, r) => { const c = enPantalla(centro); cam.getWorldDirection(dir); der.crossVectors(dir, cam.up).normalize(); const b = enPantalla(tmp.copy(centro).addScaledVector(der, r)); return { ...c, r: Math.hypot(b.x - c.x, b.y - c.y) }; };
   let pausada = false;
   const aguja = { a: 0, v: 0 };
-  const cajaF = new THREE.Box3(), cajaT = new THREE.Box3();
+  const cajaF = new THREE.Box3(), cajaT = new THREE.Box3(), esq = new THREE.Vector3();
+  // lo que el objeto ocupa de verdad en pantalla: la caja de cada pieza, con su perspectiva (sin las ondas que viajan)
+  const cajaPantalla = (raiz) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    raiz.traverse((o) => {
+      if (!o.isMesh || !o.visible || o.userData.sinCaja) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox;
+      for (let i = 0; i < 8; i++) {
+        esq.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).project(cam);
+        const x = (esq.x + 1) / 2 * W, y = (1 - esq.y) / 2 * H;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+    });
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, rx: (x1 - x0) / 2, ry: (y1 - y0) / 2 };
+  };
+  const enCaja = (e) => { if (e.raiz) return cajaPantalla(e.raiz); const q = radioEnPantalla(e.centro, e.radio); return { x: q.x, y: q.y, rx: q.r, ry: q.r }; };
   // anotaciones: cada punto de la explicación se ancla a una pieza del objeto (nombre de la pieza y desplazamiento
   // dentro de su caja, en fracciones de media caja y en los ejes de la propia pieza); de arriba abajo en reposo
   // (piezas que no giran por su cuenta; con «espejo», la interfaz elige el lado del objeto que mira hacia los textos)
@@ -564,15 +580,27 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
         objF.raiz.traverse((o) => { if (o.isMesh && o.visible && !o.userData.sinCaja) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); cajaF.union(cajaT.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
         centro = cajaF.getCenter(new THREE.Vector3()); cajaF.getSize(tmp2); radio = Math.max(tmp2.x, tmp2.y) * 0.5;
       }
-      elegido = { centro, radio };
+      elegido = { centro, radio, raiz: objF.raiz };
     }
     if (enVertical && elegido) {
       // el objeto queda centrado en el hueco libre (estado.hueco: de la cabecera al panel) y, si no cabe, se aleja un poco
-      const c = radioEnPantalla(elegido.centro, elegido.radio);
+      const c = enCaja(elegido);
       const [ha, hb] = estado.hueco, alto = (hb - ha) * H;
-      const z = 1 + (clamp(Math.max(c.r / (alto * 0.4), c.r / (W * 0.4)), 1, 2.4) - 1) * f;
+      const z = 1 + (clamp(Math.max(c.ry / (alto * 0.42), c.rx / (W * 0.4)), 1, 3) - 1) * f;
       cam.setViewOffset(W, H, (c.x - W * 0.5 * z) * f, (c.y - H * (ha + hb) * 0.5 * z) * f, W * z, H * z);
       uDof.uApert.value /= z;   // alejado, el mismo desenfoque en píxeles pesaría más: se reduce en proporción
+    } else if (elegido) {
+      // en horizontal la ficha ocupa la izquierda y las anotaciones necesitan una columna a la derecha: si el objeto
+      // no cabe entre las dos, la cámara se aleja y se corre solo lo justo (si cabe, el encuadre queda como está)
+      const c = enCaja(elegido);
+      const x0 = estado.columna * W + 48, x1 = W - 330, y0 = H * 0.1, y1 = H * 0.9;
+      const z = 1 + (clamp(Math.max(c.rx / ((x1 - x0) * 0.5), c.ry / ((y1 - y0) * 0.5)), 1, 1.8) - 1) * f;
+      const dentro = (m, r, a, b, l) => { const i = (m - r - l / 2) / z + l / 2, d = (m + r - l / 2) / z + l / 2; return i < a && d > b ? ((a + b) - (i + d)) / 2 : i < a ? a - i : d > b ? b - d : 0; };
+      const dx = dentro(c.x, c.rx, x0, x1, W) * f, dy = dentro(c.y, c.ry, y0, y1, H) * f;
+      if (z > 1.001 || Math.abs(dx) + Math.abs(dy) > 0.5) {
+        cam.setViewOffset(W, H, W * (1 - z) / 2 - dx * z, H * (1 - z) / 2 - dy * z, W * z, H * z);
+        uDof.uApert.value /= z;
+      }
     }
     polvo.visible = cx < MURO_FIN + 1;
 
@@ -628,14 +656,14 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
     // el objeto elegido en pantalla y sus anclas (para las anotaciones de la interfaz)
     let foco = null;
     if (elegido && fid && f > 0.02) {
-      const c = radioEnPantalla(elegido.centro, elegido.radio);
+      const c = enCaja(elegido);
       const anclas = OBJ[fid] && ANCLAS[fid] ? ANCLAS[fid].map(([n, off, espejo]) => {
         const a = enPantalla(puntoAncla(OBJ[fid].raiz, n, off));
         if (!espejo) return { x: a.x, y: a.y };
         const b = enPantalla(puntoAncla(OBJ[fid].raiz, n, [-off[0], off[1], off[2]]));
         return { x: a.x, y: a.y, x2: b.x, y2: b.y };
       }) : [];
-      foco = { id: fid, f, x: c.x, y: c.y, r: c.r, anclas };
+      foco = { id: fid, f, x: c.x, y: c.y, r: Math.max(c.rx, c.ry), rx: c.rx, ry: c.ry, anclas };
     }
     return { items, estacion: actual, p, cerca: cercaEst, foco };
   }
