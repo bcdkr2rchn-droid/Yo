@@ -32,7 +32,10 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
   elige tocándolo.
 - `?desktop=1` (o `#desktop`) muestra la composición de escritorio de 1920 × 1080 completa, a escala, en cualquier
   pantalla (por ejemplo, un iPhone en horizontal).
-- Sin WebGL 2: alternativa ligera con todo el contenido sobre el fondo de la casa, sin 3D.
+- Sin WebGL 2 (por ejemplo, con el Modo de aislamiento de iOS o en el visor integrado de algunas apps): alternativa ligera
+  con todo el contenido sobre la foto del corredor, sin 3D, y una línea que dice por qué se ve esa versión.
+- Si el navegador no decodifica WebP, la casa usa las copias JPEG / PNG de `assets/alt/`; una imagen que no carga no
+  detiene el recorrido.
 
 ## Archivos
 
@@ -41,6 +44,7 @@ Un solo canvas WebGL y un único espacio 3D. Se recorre con la rueda, el trackpa
 - `casa.js` — la casa navegable; `casa-sombreadores.js` — sus sombreadores (muros, fotos en profundidad, cristal, cielo, mar).
 - `assets/modelos/` — los seis modelos: `.glb` originales y la misma geometría en glTF con los datos dentro (`.json`), que es lo que carga la página.
 - `assets/galeria/` — escenas de casanucleo.com para la galería.
+- `assets/alt/` — las mismas imágenes en JPEG (opacas) y PNG con paleta (con transparencia), para navegadores sin WebP.
 - `vidrio.js` y `piezas.js` — originales (en `piezas.js` solo cambia la ruta de `nucleo.js`). `nucleo.js` — puente de `THREE`.
 - `assets/casa/` — capas de las fotos (frente con alfa, fondo rellenado, mapas de profundidad), hojas de primer plano
   y la máscara de sombra de hojas. `assets/escenas/`, `assets/objetos/` — fotos y objetos originales en WebP (las

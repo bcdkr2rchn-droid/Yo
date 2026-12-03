@@ -87,7 +87,17 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   // ---------- carga (texturas, capas de las fotos y los seis modelos, en paralelo) ----------
   const gestor = new THREE.LoadingManager(); gestor.onProgress = (u, a, b) => progreso(0.04 + 0.86 * a / b);
   const tl = new THREE.TextureLoader(gestor);
-  const carga = (u, opc = {}) => new Promise((ok, mal) => tl.load(u, (t) => { t.anisotropy = anis; Object.assign(t, opc); ok(t); }, undefined, mal));
+  // navegadores que no decodifican WebP (p. ej. el Modo de aislamiento de iOS): copias JPEG / PNG en assets/alt/
+  const webp = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.width === 1); i.onerror = () => ok(false); i.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'; setTimeout(() => ok(false), 3000); });
+  const alterna = (u) => u.replace(/^assets\/(casa|objetos|galeria)\/(.+)\.webp$/, (m, d, n) => `assets/alt/${d}/${n}.${d === 'objetos' || /-frente$|^hojas-/.test(n) ? 'png' : 'jpg'}`);
+  const vacia = () => { const t = new THREE.DataTexture(new Uint8Array([150, 128, 104, 0]), 1, 1); t.needsUpdate = true; return t; };
+  // una imagen que no carga no detiene la casa: se prueba su copia y, si tampoco, queda vacía
+  const carga = (u, opc = {}) => new Promise((ok) => {
+    const listo = (t) => { t.anisotropy = anis; Object.assign(t, opc); ok(t); };
+    const falta = () => { console.warn('Casa Núcleo: no se pudo cargar', u); listo(vacia()); };
+    const a = alterna(u), primero = webp ? u : a;
+    tl.load(primero, listo, undefined, () => (primero !== a ? tl.load(a, listo, undefined, falta) : falta()));
+  });
   const lineal = { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
   const gltfL = new GLTFLoader(gestor);
   const MODELOS = ['01-diagnostico-lupa', '02-estrategia-brujula', '03-branding-muestrario', '04-diseno-web', '05-seo-binoculares', '06-marketing-megafono'];
