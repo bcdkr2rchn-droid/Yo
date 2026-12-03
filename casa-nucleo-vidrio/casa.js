@@ -357,7 +357,9 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   // calidad adaptativa: si el equipo no llega a ~40 cuadros por segundo se baja la resolución interna, las muestras
   // del desenfoque y la frecuencia del reflejo del piso (un escalón cada vez; si no mejora, se vuelve y se queda)
   const NIVELES = [{ esc: 1, n: 36, esp: 1 }, { esc: 0.84, n: 28, esp: 1 }, { esc: 0.72, n: 22, esp: 2 }, { esc: 0.62, n: 16, esp: 2 }];
-  const Q = { nivel: 0, fijo: !(!/[?&]prueba/.test(location.search) || /[?&]adapta/.test(location.search)), probando: 0, antes: 0, lista: [], ultimo: 0, cuadro: 0 };
+  // en el celular se arranca un escalón abajo (la primera impresión no espera a que se mida) y se mide más rápido
+  const tactil = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700;
+  const Q = { nivel: tactil ? 1 : 0, fijo: !(!/[?&]prueba/.test(location.search) || /[?&]adapta/.test(location.search)), probando: 0, antes: 0, lista: [], ultimo: 0, cuadro: 0 };
   let medida = '';
   function ajusta() {
     const tm = tam ? tam() : { W: innerWidth, H: innerHeight, escala: 1 };
@@ -382,10 +384,10 @@ export async function arrancaCasa({ canvas, reduce = false, progreso = () => {},
   function mide() {
     const ahora = performance.now(), dt = (ahora - Q.ultimo) / 1000; Q.ultimo = ahora;
     if (Q.fijo || dt > 2 || document.hidden) { Q.lista.length = 0; return; }
-    if (++Q.cuadro < 90) return;                   // al arrancar y tras cada cambio, unos cuadros sin medir
-    Q.lista.push(dt); if (Q.lista.length < 60) return;
+    if (++Q.cuadro < 60) return;                   // al arrancar y tras cada cambio, unos cuadros sin medir
+    Q.lista.push(dt); if (Q.lista.length < 40) return;
     // la mediana: un tirón suelto (otra pestaña, una pausa) no cuenta
-    const medio = Q.lista.sort((a, b) => a - b)[30]; Q.lista.length = 0; Q.cuadro = 30;
+    const medio = Q.lista.sort((a, b) => a - b)[20]; Q.lista.length = 0; Q.cuadro = 40;
     if (Q.probando) {   // ¿el escalón anterior sirvió? si no, el límite es otro (p. ej. 30 cuadros fijos): se vuelve y se queda
       Q.probando = 0;
       if (medio > Q.antes * 0.9) { Q.nivel--; Q.fijo = true; ajusta(); return; }

@@ -84,3 +84,5 @@ no hay flotación, ni balanceo de hojas, y los pasos entre espacios son inmediat
 ## Publicar en Netlify
 
 Subir esta carpeta tal cual; no necesita compilación. El formulario usa Netlify Forms (`name="contacto"`).
+Para un despliegue más liviano (~7.5 MB) basta con `index.html`, los siete `.js` de la raíz y `assets/` sin `modelos/`
+ni `escenas/` (son referencia); `herramientas/`, `referencia.mp4` y este README no se publican.
